@@ -1,0 +1,12 @@
+{
+  "slug": "matrix-transpose",
+  "order": 6,
+  "difficulty": "easy",
+  "tags": ["2D-indexing", "memory", "basics"],
+  "title": {
+    "en-US": "Matrix Transpose",
+    "zh-CN": "矩阵转置"
+  },
+  "entry_function": "transpose",
+  "timeout_seconds": 30
+}

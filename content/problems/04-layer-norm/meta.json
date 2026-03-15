@@ -1,0 +1,12 @@
+{
+  "slug": "layer-norm",
+  "order": 4,
+  "difficulty": "medium",
+  "tags": ["reduction", "normalization", "fused"],
+  "title": {
+    "en-US": "Layer Normalization",
+    "zh-CN": "层归一化"
+  },
+  "entry_function": "layer_norm",
+  "timeout_seconds": 30
+}

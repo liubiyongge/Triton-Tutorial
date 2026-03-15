@@ -1,0 +1,12 @@
+{
+  "slug": "rope",
+  "order": 8,
+  "difficulty": "medium",
+  "tags": ["positional-encoding", "rotation", "attention", "multi-head"],
+  "title": {
+    "en-US": "Rotary Position Embedding (RoPE)",
+    "zh-CN": "旋转位置编码 (RoPE)"
+  },
+  "entry_function": "rope",
+  "timeout_seconds": 30
+}

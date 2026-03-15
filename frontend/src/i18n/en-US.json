@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "home": "Home",
+    "tutorials": "Tutorials",
+    "practice": "Practice"
+  },
+  "home": {
+    "hero_title": "Learn Triton GPU Programming",
+    "hero_subtitle": "Master high-performance GPU kernel development with interactive tutorials and hands-on practice",
+    "start_learning": "Start Learning",
+    "try_practice": "Try Practice",
+    "tutorials_section": "Tutorial Chapters",
+    "practice_section": "Practice Problems",
+    "view_all": "View All"
+  },
+  "tutorial": {
+    "title": "Tutorials",
+    "prev": "Previous",
+    "next": "Next Chapter",
+    "try_code": "Run This Code",
+    "reset": "Reset",
+    "running": "Running..."
+  },
+  "practice": {
+    "title": "Practice",
+    "description": "Description",
+    "solution": "Solution",
+    "hints": "Hints",
+    "run": "Run",
+    "submit": "Submit",
+    "reset": "Reset",
+    "test_cases": "Test Cases",
+    "output": "Output",
+    "passed": "Passed",
+    "failed": "Failed",
+    "all_passed": "All test cases passed!",
+    "difficulty": "Difficulty",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "status_ready": "Ready",
+    "status_running": "Running...",
+    "status_compiling": "Compiling kernel...",
+    "gpu_busy": "GPU is busy, please wait...",
+    "time_ms": "Time: {ms}ms"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry",
+    "language": "Language"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "fused-attention",
+  "order": 5,
+  "difficulty": "hard",
+  "tags": ["attention", "online-softmax", "flash-attention", "fusion"],
+  "title": {
+    "en-US": "Online Softmax Attention",
+    "zh-CN": "在线 Softmax 注意力"
+  },
+  "entry_function": "fused_attention",
+  "timeout_seconds": 30
+}

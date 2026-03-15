@@ -1,0 +1,24 @@
+{
+  "entry_function": "softmax",
+  "verification": "torch_allclose",
+  "tolerance": 1e-5,
+  "reference_fn": "lambda x: torch.softmax(x, dim=1)",
+  "cases": [
+    {
+      "name": "Small matrix (32x64)",
+      "args_gen": "(torch.randn(32, 64, device='cuda'),)"
+    },
+    {
+      "name": "Medium matrix (128x256)",
+      "args_gen": "(torch.randn(128, 256, device='cuda'),)"
+    },
+    {
+      "name": "Large columns (64x1024)",
+      "args_gen": "(torch.randn(64, 1024, device='cuda'),)"
+    },
+    {
+      "name": "Non-power-of-2 columns (50x100)",
+      "args_gen": "(torch.randn(50, 100, device='cuda'),)"
+    }
+  ]
+}

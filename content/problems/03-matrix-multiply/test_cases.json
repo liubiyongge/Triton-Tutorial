@@ -1,0 +1,24 @@
+{
+  "entry_function": "matmul",
+  "verification": "torch_allclose",
+  "tolerance": 0.05,
+  "reference_fn": "lambda a, b: a @ b",
+  "cases": [
+    {
+      "name": "Small square (32x32)",
+      "args_gen": "torch.randn(32, 32, device='cuda'), torch.randn(32, 32, device='cuda')"
+    },
+    {
+      "name": "Medium square (128x128)",
+      "args_gen": "torch.randn(128, 128, device='cuda'), torch.randn(128, 128, device='cuda')"
+    },
+    {
+      "name": "Rectangular (64x128) x (128x64)",
+      "args_gen": "torch.randn(64, 128, device='cuda'), torch.randn(128, 64, device='cuda')"
+    },
+    {
+      "name": "Non-aligned (50x70) x (70x90)",
+      "args_gen": "torch.randn(50, 70, device='cuda'), torch.randn(70, 90, device='cuda')"
+    }
+  ]
+}

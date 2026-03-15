@@ -1,0 +1,24 @@
+{
+  "entry_function": "transpose",
+  "verification": "torch_allclose",
+  "tolerance": 1e-5,
+  "reference_fn": "lambda x: x.T.contiguous()",
+  "cases": [
+    {
+      "name": "Square (64x64)",
+      "args_gen": "(torch.randn(64, 64, device='cuda'),)"
+    },
+    {
+      "name": "Rectangular (32x128)",
+      "args_gen": "(torch.randn(32, 128, device='cuda'),)"
+    },
+    {
+      "name": "Tall (256x32)",
+      "args_gen": "(torch.randn(256, 32, device='cuda'),)"
+    },
+    {
+      "name": "Non-aligned (50x70)",
+      "args_gen": "(torch.randn(50, 70, device='cuda'),)"
+    }
+  ]
+}

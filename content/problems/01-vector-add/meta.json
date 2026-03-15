@@ -1,0 +1,12 @@
+{
+  "slug": "vector-add",
+  "order": 1,
+  "difficulty": "easy",
+  "tags": ["basics", "load-store"],
+  "title": {
+    "en-US": "Vector Addition",
+    "zh-CN": "向量加法"
+  },
+  "entry_function": "vector_add",
+  "timeout_seconds": 30
+}

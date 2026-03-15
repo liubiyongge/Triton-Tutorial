@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "home": "首页",
+    "tutorials": "教程",
+    "practice": "实战"
+  },
+  "home": {
+    "hero_title": "学习 Triton GPU 编程",
+    "hero_subtitle": "通过交互式教程和实战练习，掌握高性能 GPU 内核开发",
+    "start_learning": "开始学习",
+    "try_practice": "开始实战",
+    "tutorials_section": "教程章节",
+    "practice_section": "实战题目",
+    "view_all": "查看全部"
+  },
+  "tutorial": {
+    "title": "教程",
+    "prev": "上一章",
+    "next": "下一章",
+    "try_code": "运行代码",
+    "reset": "重置",
+    "running": "运行中..."
+  },
+  "practice": {
+    "title": "实战",
+    "description": "题目描述",
+    "solution": "参考答案",
+    "hints": "提示",
+    "run": "运行",
+    "submit": "提交",
+    "reset": "重置",
+    "test_cases": "测试用例",
+    "output": "输出",
+    "passed": "通过",
+    "failed": "未通过",
+    "all_passed": "所有测试用例通过！",
+    "difficulty": "难度",
+    "easy": "简单",
+    "medium": "中等",
+    "hard": "困难",
+    "status_ready": "就绪",
+    "status_running": "运行中...",
+    "status_compiling": "正在编译内核...",
+    "gpu_busy": "GPU 繁忙，请稍候...",
+    "time_ms": "耗时: {ms}ms"
+  },
+  "common": {
+    "loading": "加载中...",
+    "error": "发生错误",
+    "retry": "重试",
+    "language": "语言"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "entry_function": "vector_add",
+  "verification": "torch_allclose",
+  "tolerance": 1e-5,
+  "reference_fn": "lambda x, y: x + y",
+  "cases": [
+    {
+      "name": "Small vectors (128)",
+      "args_gen": "torch.randn(128, device='cuda'), torch.randn(128, device='cuda')"
+    },
+    {
+      "name": "Large vectors (100000)",
+      "args_gen": "torch.randn(100000, device='cuda'), torch.randn(100000, device='cuda')"
+    },
+    {
+      "name": "Non-power-of-2 (1023)",
+      "args_gen": "torch.randn(1023, device='cuda'), torch.randn(1023, device='cuda')"
+    },
+    {
+      "name": "Single element",
+      "args_gen": "torch.randn(1, device='cuda'), torch.randn(1, device='cuda')"
+    }
+  ]
+}

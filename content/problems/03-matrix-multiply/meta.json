@@ -1,0 +1,12 @@
+{
+  "slug": "matrix-multiply",
+  "order": 3,
+  "difficulty": "medium",
+  "tags": ["matrix", "tl.dot", "2D-grid"],
+  "title": {
+    "en-US": "Matrix Multiplication",
+    "zh-CN": "矩阵乘法"
+  },
+  "entry_function": "matmul",
+  "timeout_seconds": 30
+}

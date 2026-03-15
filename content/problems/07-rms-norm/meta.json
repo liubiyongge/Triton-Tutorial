@@ -1,0 +1,12 @@
+{
+  "slug": "rms-norm",
+  "order": 7,
+  "difficulty": "medium",
+  "tags": ["reduction", "normalization", "fused"],
+  "title": {
+    "en-US": "RMS Normalization",
+    "zh-CN": "RMS 归一化"
+  },
+  "entry_function": "rms_norm",
+  "timeout_seconds": 30
+}

@@ -1,0 +1,24 @@
+{
+  "entry_function": "fused_attention",
+  "verification": "torch_allclose",
+  "tolerance": 1e-2,
+  "reference_fn": "lambda Q, K, V: torch.softmax(Q @ K.T / (Q.shape[1] ** 0.5), dim=-1) @ V",
+  "cases": [
+    {
+      "name": "Small (32 seq, 32 dim)",
+      "args_gen": "(torch.randn(32, 32, device='cuda'), torch.randn(32, 32, device='cuda'), torch.randn(32, 32, device='cuda'))"
+    },
+    {
+      "name": "Medium (64 seq, 64 dim)",
+      "args_gen": "(torch.randn(64, 64, device='cuda'), torch.randn(64, 64, device='cuda'), torch.randn(64, 64, device='cuda'))"
+    },
+    {
+      "name": "Non-aligned (48 seq, 32 dim)",
+      "args_gen": "(torch.randn(48, 32, device='cuda'), torch.randn(48, 32, device='cuda'), torch.randn(48, 32, device='cuda'))"
+    },
+    {
+      "name": "Large (128 seq, 64 dim)",
+      "args_gen": "(torch.randn(128, 64, device='cuda'), torch.randn(128, 64, device='cuda'), torch.randn(128, 64, device='cuda'))"
+    }
+  ]
+}

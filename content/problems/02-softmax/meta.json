@@ -1,0 +1,12 @@
+{
+  "slug": "softmax",
+  "order": 2,
+  "difficulty": "medium",
+  "tags": ["reduction", "numerics", "softmax"],
+  "title": {
+    "en-US": "Row-wise Softmax",
+    "zh-CN": "按行 Softmax"
+  },
+  "entry_function": "softmax",
+  "timeout_seconds": 30
+}
