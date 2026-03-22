@@ -6,7 +6,12 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+onMounted(() => userStore.initUser())
 </script>
 
 <style scoped>

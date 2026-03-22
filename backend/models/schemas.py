@@ -59,3 +59,105 @@ class ProblemDetail(BaseModel):
 
 class SolutionResponse(BaseModel):
     code: str
+
+
+class QuizCategoryMeta(BaseModel):
+    slug: str
+    title: str
+    description: str
+    order: int
+    icon: str
+    question_count: int
+
+
+class QuizOption(BaseModel):
+    key: str
+    text: str
+
+
+class QuizQuestion(BaseModel):
+    id: str
+    question: str
+    options: list[QuizOption]
+    difficulty: str
+
+
+class QuizDetail(BaseModel):
+    category: QuizCategoryMeta
+    questions: list[QuizQuestion]
+
+
+class QuizAnswer(BaseModel):
+    id: str
+    correct_answer: str
+    explanation: str
+
+
+# --------------- User Activity Models ---------------
+
+class UserRegisterRequest(BaseModel):
+    uid: str
+
+
+class QuizSubmissionRequest(BaseModel):
+    quiz_slug: str
+    score: int
+    total: int
+    answers: dict[str, str]
+
+
+class CodeSubmissionRequest(BaseModel):
+    problem_slug: str
+    code: str
+    status: str
+    passed_tests: Optional[int] = None
+    total_tests: Optional[int] = None
+    time_ms: float = 0
+
+
+class TutorialProgressRequest(BaseModel):
+    tutorial_slug: str
+    status: str = "viewed"
+
+
+class UserProfile(BaseModel):
+    uid: str
+    created_at: str
+    last_seen_at: str
+
+
+class QuizSubmissionResponse(BaseModel):
+    id: int
+    quiz_slug: str
+    score: int
+    total: int
+    answers: dict[str, str]
+    submitted_at: str
+
+
+class CodeSubmissionResponse(BaseModel):
+    id: int
+    problem_slug: str
+    code: str
+    status: str
+    passed_tests: Optional[int] = None
+    total_tests: Optional[int] = None
+    time_ms: float
+    submitted_at: str
+
+
+class TutorialProgressResponse(BaseModel):
+    tutorial_slug: str
+    status: str
+    first_viewed_at: str
+    last_viewed_at: str
+
+
+class UserProgressSummary(BaseModel):
+    tutorials_viewed: int
+    tutorials_completed: int
+    quizzes_attempted: int
+    quiz_best_scores: dict[str, dict]
+    problems_attempted: int
+    problems_solved: int
+    code_submissions_count: int

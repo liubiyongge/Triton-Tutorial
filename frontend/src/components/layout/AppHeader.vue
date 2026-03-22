@@ -12,6 +12,9 @@
         <router-link to="/practice" class="nav-link" active-class="active">
           {{ $t('nav.practice') }}
         </router-link>
+        <router-link to="/quiz" class="nav-link" active-class="active">
+          {{ $t('nav.quiz') }}
+        </router-link>
       </nav>
     </div>
     <div class="header-right">

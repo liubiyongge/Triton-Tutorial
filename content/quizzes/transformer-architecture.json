@@ -1,0 +1,132 @@
+[
+  {
+    "id": "transformer-001",
+    "question": { "en-US": "What is the computational complexity of self-attention with respect to sequence length N?", "zh-CN": "自注意力相对于序列长度 N 的计算复杂度是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "O(N)", "zh-CN": "O(N)" } },
+      { "key": "B", "text": { "en-US": "O(N^2 * d)", "zh-CN": "O(N^2 * d)" } },
+      { "key": "C", "text": { "en-US": "O(N log N)", "zh-CN": "O(N log N)" } },
+      { "key": "D", "text": { "en-US": "O(N^3)", "zh-CN": "O(N^3)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Self-attention computes Q@K^T (N,d)×(d,N)→(N,N) which is O(N^2*d), then attention_scores@V (N,N)×(N,d)→(N,d) which is also O(N^2*d). The quadratic scaling in N is the main limitation for long sequences.", "zh-CN": "自注意力计算 Q@K^T (N,d)×(d,N)→(N,N) 为 O(N^2*d)，然后 attention_scores@V (N,N)×(N,d)→(N,d) 也是 O(N^2*d)。N 的二次方增长是长序列的主要限制。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "transformer-002",
+    "question": { "en-US": "What is Multi-Head Attention (MHA)?", "zh-CN": "什么是多头注意力（MHA）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Running attention multiple times sequentially", "zh-CN": "按顺序多次运行注意力" } },
+      { "key": "B", "text": { "en-US": "Splitting Q, K, V into multiple heads, computing attention independently per head, then concatenating", "zh-CN": "将 Q、K、V 分成多个头，每个头独立计算注意力，然后拼接" } },
+      { "key": "C", "text": { "en-US": "Using multiple attention mechanisms (self, cross, causal)", "zh-CN": "使用多种注意力机制（自注意力、交叉注意力、因果注意力）" } },
+      { "key": "D", "text": { "en-US": "Applying attention to multiple layers simultaneously", "zh-CN": "同时将注意力应用到多个层" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MHA projects Q, K, V into h heads of dimension d/h each. Each head computes attention independently, allowing different heads to attend to different aspects of the input. Results are concatenated and linearly projected.", "zh-CN": "MHA 将 Q、K、V 投影成 h 个头，每个头维度为 d/h。每个头独立计算注意力，允许不同头关注输入的不同方面。结果被拼接并线性投影。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "transformer-003",
+    "question": { "en-US": "What is the key difference between MQA and MHA?", "zh-CN": "MQA 和 MHA 的关键区别是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "MQA uses a single K and V head shared across all query heads", "zh-CN": "MQA 使用单个 K 和 V 头在所有查询头之间共享" } },
+      { "key": "B", "text": { "en-US": "MQA uses larger head dimensions", "zh-CN": "MQA 使用更大的头维度" } },
+      { "key": "C", "text": { "en-US": "MQA processes queries in sequence rather than parallel", "zh-CN": "MQA 按顺序而非并行处理查询" } },
+      { "key": "D", "text": { "en-US": "MQA removes the softmax operation", "zh-CN": "MQA 移除了 softmax 操作" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Multi-Query Attention (MQA) uses multiple Q heads but only one K head and one V head shared across all queries. This reduces KV-cache memory by the number of heads (e.g., 32x) during inference, with minimal quality loss.", "zh-CN": "多查询注意力（MQA）使用多个 Q 头但只有一个 K 头和一个 V 头在所有查询间共享。这在推理时将 KV 缓存内存减少了头数倍（如 32 倍），且质量损失极小。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transformer-004",
+    "question": { "en-US": "What is GQA (Grouped Query Attention)?", "zh-CN": "什么是 GQA（分组查询注意力）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Grouping tokens before computing attention", "zh-CN": "在计算注意力前对 token 分组" } },
+      { "key": "B", "text": { "en-US": "A middle ground between MHA and MQA: groups of query heads share K/V heads", "zh-CN": "MHA 和 MQA 之间的折中：查询头分组共享 K/V 头" } },
+      { "key": "C", "text": { "en-US": "Computing attention on groups of layers simultaneously", "zh-CN": "同时在层组上计算注意力" } },
+      { "key": "D", "text": { "en-US": "A quantized version of attention computation", "zh-CN": "注意力计算的量化版本" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "GQA divides Q heads into groups, with each group sharing one K/V head. E.g., 32 Q heads with 8 K/V heads means groups of 4 Q heads share 1 K/V. Used in LLaMA 2 70B. It balances quality (closer to MHA) and efficiency (closer to MQA).", "zh-CN": "GQA 将 Q 头分组，每组共享一个 K/V 头。如 32 个 Q 头配 8 个 K/V 头意味着每 4 个 Q 头共享 1 个 K/V。用于 LLaMA 2 70B。它平衡了质量（接近 MHA）和效率（接近 MQA）。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transformer-005",
+    "question": { "en-US": "What is RoPE (Rotary Position Embedding)?", "zh-CN": "什么是 RoPE（旋转位置编码）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Adding a learned embedding vector based on absolute position", "zh-CN": "基于绝对位置添加学习到的嵌入向量" } },
+      { "key": "B", "text": { "en-US": "Encoding position by rotating pairs of dimensions in Q and K using position-dependent angles", "zh-CN": "通过使用位置相关角度旋转 Q 和 K 中的维度对来编码位置" } },
+      { "key": "C", "text": { "en-US": "Repeating position indices in a circular pattern", "zh-CN": "以循环模式重复位置索引" } },
+      { "key": "D", "text": { "en-US": "A type of positional masking in attention", "zh-CN": "注意力中的一种位置掩码" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "RoPE applies rotation matrices to pairs of dimensions in Q and K vectors. The rotation angle depends on position and dimension index (theta_k). After rotation, the dot product Q·K naturally encodes relative position information.", "zh-CN": "RoPE 对 Q 和 K 向量中的维度对应用旋转矩阵。旋转角度取决于位置和维度索引（theta_k）。旋转后，点积 Q·K 自然编码了相对位置信息。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transformer-006",
+    "question": { "en-US": "What is the purpose of the scaling factor `1/sqrt(d_k)` in attention?", "zh-CN": "注意力中缩放因子 `1/sqrt(d_k)` 的目的是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "To normalize the output to have unit variance", "zh-CN": "将输出归一化为单位方差" } },
+      { "key": "B", "text": { "en-US": "To prevent the dot products from growing too large, which would push softmax into saturation regions", "zh-CN": "防止点积增长过大，导致 softmax 进入饱和区域" } },
+      { "key": "C", "text": { "en-US": "To reduce computation cost", "zh-CN": "减少计算成本" } },
+      { "key": "D", "text": { "en-US": "To make the attention weights sum to 1", "zh-CN": "使注意力权重和为 1" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "When d_k is large, the dot products Q·K tend to have large magnitude (variance proportional to d_k). Dividing by sqrt(d_k) keeps the variance around 1, preventing softmax from having extremely small gradients in saturation regions.", "zh-CN": "当 d_k 较大时，点积 Q·K 倾向于有大的幅度（方差与 d_k 成正比）。除以 sqrt(d_k) 保持方差约为 1，防止 softmax 在饱和区域产生极小的梯度。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "transformer-007",
+    "question": { "en-US": "What is Flash Attention's main contribution?", "zh-CN": "Flash Attention 的主要贡献是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A new attention mechanism with linear complexity", "zh-CN": "一种线性复杂度的新注意力机制" } },
+      { "key": "B", "text": { "en-US": "An IO-aware exact attention algorithm that avoids materializing the full N×N attention matrix", "zh-CN": "一种 IO 感知的精确注意力算法，避免实例化完整的 N×N 注意力矩阵" } },
+      { "key": "C", "text": { "en-US": "An approximate attention mechanism using random sampling", "zh-CN": "使用随机采样的近似注意力机制" } },
+      { "key": "D", "text": { "en-US": "A sparse attention pattern that only attends to nearby tokens", "zh-CN": "一种仅关注邻近 token 的稀疏注意力模式" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Flash Attention computes exact (not approximate) attention using tiling and online softmax to avoid storing the N×N attention matrix in HBM. It's IO-aware: designed to minimize HBM reads/writes, achieving 2-4x speedup.", "zh-CN": "Flash Attention 使用分块和在线 softmax 计算精确的（非近似）注意力，避免在 HBM 中存储 N×N 注意力矩阵。它是 IO 感知的：旨在最小化 HBM 读写，实现 2-4 倍加速。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transformer-008",
+    "question": { "en-US": "What is the difference between Pre-Norm and Post-Norm in Transformers?", "zh-CN": "Transformer 中 Pre-Norm 和 Post-Norm 有什么区别？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Pre-Norm applies LayerNorm before the sublayer, Post-Norm applies it after", "zh-CN": "Pre-Norm 在子层之前应用 LayerNorm，Post-Norm 在子层之后应用" } },
+      { "key": "B", "text": { "en-US": "Pre-Norm uses RMSNorm, Post-Norm uses LayerNorm", "zh-CN": "Pre-Norm 使用 RMSNorm，Post-Norm 使用 LayerNorm" } },
+      { "key": "C", "text": { "en-US": "Pre-Norm normalizes input, Post-Norm normalizes output of the model", "zh-CN": "Pre-Norm 归一化输入，Post-Norm 归一化模型输出" } },
+      { "key": "D", "text": { "en-US": "They are identical architecturally", "zh-CN": "它们在架构上完全相同" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Pre-Norm: x + Sublayer(Norm(x)). Post-Norm: Norm(x + Sublayer(x)). Pre-Norm is more stable for training deep models and is used by GPT-2+, LLaMA, etc. Post-Norm was the original Transformer design.", "zh-CN": "Pre-Norm：x + Sublayer(Norm(x))。Post-Norm：Norm(x + Sublayer(x))。Pre-Norm 对训练深层模型更稳定，被 GPT-2+、LLaMA 等使用。Post-Norm 是原始 Transformer 设计。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transformer-009",
+    "question": { "en-US": "What is RMSNorm and how does it differ from LayerNorm?", "zh-CN": "什么是 RMSNorm，它与 LayerNorm 有什么不同？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "RMSNorm normalizes by root mean square only, without subtracting the mean", "zh-CN": "RMSNorm 仅通过均方根归一化，不减去均值" } },
+      { "key": "B", "text": { "en-US": "RMSNorm uses running statistics like BatchNorm", "zh-CN": "RMSNorm 像 BatchNorm 一样使用运行统计量" } },
+      { "key": "C", "text": { "en-US": "RMSNorm applies per-channel normalization", "zh-CN": "RMSNorm 执行逐通道归一化" } },
+      { "key": "D", "text": { "en-US": "They are identical — RMSNorm is just a faster implementation", "zh-CN": "它们完全相同 — RMSNorm 只是更快的实现" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "LayerNorm: (x - mean) / sqrt(var + eps) * gamma + beta. RMSNorm: x / sqrt(mean(x^2) + eps) * gamma. RMSNorm skips mean subtraction and the beta bias, making it simpler and ~10-15% faster. Used in LLaMA, Mistral, etc.", "zh-CN": "LayerNorm：(x - mean) / sqrt(var + eps) * gamma + beta。RMSNorm：x / sqrt(mean(x^2) + eps) * gamma。RMSNorm 跳过均值减法和 beta 偏置，更简单且快约 10-15%。用于 LLaMA、Mistral 等。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transformer-010",
+    "question": { "en-US": "What activation function is commonly used in modern LLM FFN layers instead of ReLU?", "zh-CN": "现代 LLM FFN 层中常用什么激活函数代替 ReLU？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Sigmoid", "zh-CN": "Sigmoid" } },
+      { "key": "B", "text": { "en-US": "SwiGLU (Swish-Gated Linear Unit)", "zh-CN": "SwiGLU（Swish 门控线性单元）" } },
+      { "key": "C", "text": { "en-US": "Tanh", "zh-CN": "Tanh" } },
+      { "key": "D", "text": { "en-US": "Softmax", "zh-CN": "Softmax" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "SwiGLU combines Swish activation (x * sigmoid(x)) with a gating mechanism. It has 3 weight matrices instead of 2 in the FFN. Used by LLaMA, PaLM, Mistral. Empirically provides better quality than ReLU or GELU.", "zh-CN": "SwiGLU 将 Swish 激活（x * sigmoid(x)）与门控机制结合。它在 FFN 中有 3 个权重矩阵而非 2 个。被 LLaMA、PaLM、Mistral 使用。经验上比 ReLU 或 GELU 提供更好的质量。" },
+    "difficulty": "medium"
+  }
+]

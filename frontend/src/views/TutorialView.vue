@@ -66,6 +66,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useLocaleStore } from '@/stores/locale'
 import { useExecutionStore } from '@/stores/execution'
+import { useUserStore } from '@/stores/user'
 import { getTutorials, getTutorial } from '@/api'
 import type { TutorialMeta, TutorialDetail } from '@/types'
 import MarkdownRenderer from '@/components/tutorial/MarkdownRenderer.vue'
@@ -74,6 +75,7 @@ import CodeEditor from '@/components/editor/CodeEditor.vue'
 const route = useRoute()
 const localeStore = useLocaleStore()
 const executionStore = useExecutionStore()
+const userStore = useUserStore()
 
 const slug = computed(() => route.params.slug as string)
 const allTutorials = ref<TutorialMeta[]>([])
@@ -94,6 +96,7 @@ async function load() {
   tutorial.value = detail
   activeCode.value = null
   executionStore.reset()
+  userStore.recordTutorialView(slug.value)
 }
 
 function handleRunCode(code: string) {

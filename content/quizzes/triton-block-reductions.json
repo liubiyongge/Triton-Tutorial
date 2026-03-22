@@ -1,0 +1,132 @@
+[
+  {
+    "id": "triton-block-001",
+    "question": { "en-US": "What does `tl.sum(x, axis=0)` do?", "zh-CN": "`tl.sum(x, axis=0)` 做了什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Sums all elements in the tensor to a scalar", "zh-CN": "将张量中所有元素求和为标量" } },
+      { "key": "B", "text": { "en-US": "Sums along axis 0, reducing the first dimension", "zh-CN": "沿 axis 0 求和，缩减第一个维度" } },
+      { "key": "C", "text": { "en-US": "Returns the cumulative sum along axis 0", "zh-CN": "返回沿 axis 0 的累积和" } },
+      { "key": "D", "text": { "en-US": "Sums only the non-zero elements", "zh-CN": "仅对非零元素求和" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.sum(x, axis=N) performs a reduction sum along the specified axis. For a 2D tensor of shape (M, N), tl.sum(x, axis=0) produces a 1D result of shape (N,).", "zh-CN": "tl.sum(x, axis=N) 沿指定轴执行归约求和。对于形状为 (M, N) 的二维张量，tl.sum(x, axis=0) 生成形状为 (N,) 的一维结果。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-block-002",
+    "question": { "en-US": "What is the difference between `tl.max(x, axis=0)` and `tl.maximum(a, b)`?", "zh-CN": "`tl.max(x, axis=0)` 和 `tl.maximum(a, b)` 有什么区别？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "They are identical — both compute element-wise max", "zh-CN": "它们完全相同 — 都计算逐元素最大值" } },
+      { "key": "B", "text": { "en-US": "tl.max is a reduction (reduces a dimension), tl.maximum is element-wise", "zh-CN": "tl.max 是归约（缩减一个维度），tl.maximum 是逐元素的" } },
+      { "key": "C", "text": { "en-US": "tl.max returns the index, tl.maximum returns the value", "zh-CN": "tl.max 返回索引，tl.maximum 返回值" } },
+      { "key": "D", "text": { "en-US": "tl.maximum is deprecated in favor of tl.max", "zh-CN": "tl.maximum 已被弃用，推荐使用 tl.max" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.max(x, axis) is a reduction operation that collapses a dimension. tl.maximum(a, b) is an element-wise operation that returns max(a_i, b_i) for each position. Don't confuse them!", "zh-CN": "tl.max(x, axis) 是归约操作，会折叠一个维度。tl.maximum(a, b) 是逐元素操作，返回每个位置的 max(a_i, b_i)。不要混淆！" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-block-003",
+    "question": { "en-US": "What does `tl.dot(A, B)` compute in Triton?", "zh-CN": "`tl.dot(A, B)` 在 Triton 中计算什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Element-wise multiplication of A and B", "zh-CN": "A 和 B 的逐元素乘法" } },
+      { "key": "B", "text": { "en-US": "Matrix multiplication of 2D blocks A and B", "zh-CN": "二维块 A 和 B 的矩阵乘法" } },
+      { "key": "C", "text": { "en-US": "Dot product of 1D vectors A and B", "zh-CN": "一维向量 A 和 B 的点积" } },
+      { "key": "D", "text": { "en-US": "Outer product of A and B", "zh-CN": "A 和 B 的外积" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.dot performs a matrix multiplication on 2D block tensors. It maps to the GPU's tensor core instructions when available. Both inputs must be 2D: (M, K) @ (K, N) → (M, N).", "zh-CN": "tl.dot 对二维块张量执行矩阵乘法。可用时会映射到 GPU 的张量核心指令。两个输入都必须是二维的：(M, K) @ (K, N) → (M, N)。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-block-004",
+    "question": { "en-US": "How does `tl.where(condition, x, y)` work?", "zh-CN": "`tl.where(condition, x, y)` 如何工作？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Returns x where condition is True, y where condition is False", "zh-CN": "condition 为 True 时返回 x，False 时返回 y" } },
+      { "key": "B", "text": { "en-US": "Returns the indices where condition is True", "zh-CN": "返回 condition 为 True 的索引" } },
+      { "key": "C", "text": { "en-US": "Returns x + y where condition is True, 0 otherwise", "zh-CN": "condition 为 True 时返回 x + y，否则返回 0" } },
+      { "key": "D", "text": { "en-US": "Filters x to keep only elements where condition is True", "zh-CN": "过滤 x 仅保留 condition 为 True 的元素" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "tl.where is the primary branching mechanism in Triton. It selects elements element-wise: for each position, picks from x if the condition is True, from y if False. GPU kernels avoid if/else on data — use tl.where instead.", "zh-CN": "tl.where 是 Triton 中的主要分支机制。它逐元素选择：对于每个位置，如果条件为 True 则从 x 中选择，False 则从 y 中选择。GPU 内核避免在数据上使用 if/else — 应使用 tl.where。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-block-005",
+    "question": { "en-US": "What does `tl.trans(x)` do?", "zh-CN": "`tl.trans(x)` 做了什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Transposes a 2D block tensor (swaps rows and columns)", "zh-CN": "转置二维块张量（交换行和列）" } },
+      { "key": "B", "text": { "en-US": "Applies a transform function to each element", "zh-CN": "对每个元素应用变换函数" } },
+      { "key": "C", "text": { "en-US": "Transfers data from shared memory to registers", "zh-CN": "将数据从共享内存传输到寄存器" } },
+      { "key": "D", "text": { "en-US": "Reverses the order of elements in the tensor", "zh-CN": "反转张量中元素的顺序" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "tl.trans(x) transposes a 2D tensor, swapping its two dimensions. Commonly used before tl.dot when you need K^T, e.g., tl.dot(Q, tl.trans(K)) for attention scores.", "zh-CN": "tl.trans(x) 转置二维张量，交换其两个维度。常在需要 K^T 时用于 tl.dot 之前，如注意力分数的 tl.dot(Q, tl.trans(K))。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-block-006",
+    "question": { "en-US": "What is the online softmax algorithm's key advantage?", "zh-CN": "在线 softmax 算法的关键优势是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "It reduces computation from O(N^2) to O(N log N)", "zh-CN": "将计算从 O(N^2) 降低到 O(N log N)" } },
+      { "key": "B", "text": { "en-US": "It avoids materializing the full attention matrix, reducing memory from O(N^2) to O(N)", "zh-CN": "避免实例化完整注意力矩阵，将内存从 O(N^2) 降低到 O(N)" } },
+      { "key": "C", "text": { "en-US": "It enables softmax computation on CPU", "zh-CN": "它使 softmax 能在 CPU 上计算" } },
+      { "key": "D", "text": { "en-US": "It eliminates the need for the exp() function", "zh-CN": "它消除了对 exp() 函数的需求" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Online softmax processes K/V in blocks while maintaining running max and sum statistics. This avoids storing the full (seq_len, seq_len) attention matrix, reducing memory usage from O(N^2) to O(N). This is the core idea behind Flash Attention.", "zh-CN": "在线 softmax 分块处理 K/V 同时维护运行时的最大值和求和统计量。这避免了存储完整的 (seq_len, seq_len) 注意力矩阵，将内存使用从 O(N^2) 降低到 O(N)。这是 Flash Attention 的核心思想。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-block-007",
+    "question": { "en-US": "In online softmax, what is the correction factor `alpha = exp(m_old - m_new)` used for?", "zh-CN": "在线 softmax 中，校正因子 `alpha = exp(m_old - m_new)` 用于什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Normalizing the final output to sum to 1", "zh-CN": "将最终输出归一化为和为 1" } },
+      { "key": "B", "text": { "en-US": "Rescaling the previously accumulated values when the running max changes", "zh-CN": "当运行最大值变化时重新缩放之前累积的值" } },
+      { "key": "C", "text": { "en-US": "Computing the gradient for backpropagation", "zh-CN": "计算反向传播的梯度" } },
+      { "key": "D", "text": { "en-US": "Clipping values to prevent overflow", "zh-CN": "裁剪值以防止溢出" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "When processing a new block reveals a larger max, the old accumulators (computed with exp(x - m_old)) must be rescaled by exp(m_old - m_new) to be consistent with the new max. This ensures numerical stability.", "zh-CN": "当处理新块发现更大的最大值时，旧的累加器（用 exp(x - m_old) 计算的）必须乘以 exp(m_old - m_new) 以与新最大值保持一致。这确保了数值稳定性。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "triton-block-008",
+    "question": { "en-US": "How do you compute a numerically stable softmax for a row vector in Triton?", "zh-CN": "在 Triton 中如何计算行向量的数值稳定 softmax？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "exp(x) / sum(exp(x))", "zh-CN": "exp(x) / sum(exp(x))" } },
+      { "key": "B", "text": { "en-US": "exp(x - max(x)) / sum(exp(x - max(x)))", "zh-CN": "exp(x - max(x)) / sum(exp(x - max(x)))" } },
+      { "key": "C", "text": { "en-US": "x / sum(x)", "zh-CN": "x / sum(x)" } },
+      { "key": "D", "text": { "en-US": "log(exp(x)) / sum(x)", "zh-CN": "log(exp(x)) / sum(x)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Subtracting the max value before exp() prevents overflow: exp(large_number) → inf. The formula exp(x - max(x)) keeps values in a safe range while producing the same result as the naive formula.", "zh-CN": "在 exp() 前减去最大值可防止溢出：exp(大数) → inf。公式 exp(x - max(x)) 将值保持在安全范围内，同时产生与朴素公式相同的结果。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-block-009",
+    "question": { "en-US": "What does `tl.zeros([M, N], dtype=tl.float32)` create?", "zh-CN": "`tl.zeros([M, N], dtype=tl.float32)` 创建什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A zero-filled 2D block tensor in registers", "zh-CN": "一个全零的二维块张量（在寄存器中）" } },
+      { "key": "B", "text": { "en-US": "A global memory allocation of zeros", "zh-CN": "一个全零的全局内存分配" } },
+      { "key": "C", "text": { "en-US": "A shared memory buffer of zeros", "zh-CN": "一个全零的共享内存缓冲区" } },
+      { "key": "D", "text": { "en-US": "A PyTorch tensor of zeros on GPU", "zh-CN": "一个 GPU 上的 PyTorch 零张量" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "tl.zeros creates a block-level tensor initialized to zero. This tensor lives in registers (not global memory or shared memory). It's commonly used to initialize accumulators before reduction loops.", "zh-CN": "tl.zeros 创建一个初始化为零的块级张量。该张量在寄存器中（不在全局内存或共享内存中）。常用于在归约循环前初始化累加器。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-block-010",
+    "question": { "en-US": "What constraint does `tl.dot` have on its input dimensions?", "zh-CN": "`tl.dot` 对输入维度有什么约束？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Both inputs must be the same shape", "zh-CN": "两个输入必须是相同形状" } },
+      { "key": "B", "text": { "en-US": "The contracting dimension must be a multiple of 16", "zh-CN": "缩并维度必须是 16 的倍数" } },
+      { "key": "C", "text": { "en-US": "Inputs must be 1D vectors", "zh-CN": "输入必须是一维向量" } },
+      { "key": "D", "text": { "en-US": "No constraints — any dimensions work", "zh-CN": "没有约束 — 任何维度都行" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.dot maps to GPU tensor core instructions which require the contracting (K) dimension to be a multiple of 16. For (M, K) @ (K, N), K must satisfy this constraint for hardware acceleration.", "zh-CN": "tl.dot 映射到 GPU 张量核心指令，这要求缩并（K）维度必须是 16 的倍数。对于 (M, K) @ (K, N)，K 必须满足此约束以获得硬件加速。" },
+    "difficulty": "hard"
+  }
+]

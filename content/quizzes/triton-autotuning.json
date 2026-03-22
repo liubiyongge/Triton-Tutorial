@@ -1,0 +1,132 @@
+[
+  {
+    "id": "triton-autotune-001",
+    "question": { "en-US": "What does the `@triton.autotune` decorator do?", "zh-CN": "`@triton.autotune` 装饰器做什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Automatically parallelizes the kernel across multiple GPUs", "zh-CN": "自动将内核并行化到多个 GPU" } },
+      { "key": "B", "text": { "en-US": "Benchmarks multiple kernel configurations and selects the fastest one", "zh-CN": "基准测试多个内核配置并选择最快的一个" } },
+      { "key": "C", "text": { "en-US": "Automatically determines the optimal data type for computation", "zh-CN": "自动确定最优的计算数据类型" } },
+      { "key": "D", "text": { "en-US": "Reduces the kernel's memory usage automatically", "zh-CN": "自动减少内核的内存使用" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "@triton.autotune runs the kernel with each provided configuration, measures execution time, and caches the fastest configuration for the given input properties (determined by the key function).", "zh-CN": "@triton.autotune 使用每个提供的配置运行内核，测量执行时间，并为给定的输入属性（由 key 函数确定）缓存最快的配置。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-autotune-002",
+    "question": { "en-US": "What does `num_warps` control in a Triton kernel configuration?", "zh-CN": "Triton 内核配置中 `num_warps` 控制什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The number of 32-thread warps executing the kernel program", "zh-CN": "执行内核程序的 32 线程 warp 的数量" } },
+      { "key": "B", "text": { "en-US": "The number of blocks in the grid", "zh-CN": "网格中的块数" } },
+      { "key": "C", "text": { "en-US": "The number of registers per thread", "zh-CN": "每个线程的寄存器数" } },
+      { "key": "D", "text": { "en-US": "The number of pipeline stages", "zh-CN": "流水线阶段数" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "num_warps sets how many warps (groups of 32 threads) execute each program instance. More warps can improve parallelism for compute-bound kernels but increase register pressure. Common values: 1, 2, 4, 8.", "zh-CN": "num_warps 设置执行每个程序实例的 warp（32 个线程的组）数量。更多 warp 可以提高计算密集型内核的并行度，但会增加寄存器压力。常见值：1、2、4、8。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-autotune-003",
+    "question": { "en-US": "What does `num_stages` control in a Triton configuration?", "zh-CN": "Triton 配置中 `num_stages` 控制什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The number of compilation optimization passes", "zh-CN": "编译优化遍的数量" } },
+      { "key": "B", "text": { "en-US": "The number of software pipelining stages for memory loads", "zh-CN": "内存加载的软件流水线阶段数" } },
+      { "key": "C", "text": { "en-US": "The number of kernel launch stages", "zh-CN": "内核启动阶段数" } },
+      { "key": "D", "text": { "en-US": "The number of reduction steps", "zh-CN": "归约步骤数" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "num_stages controls the software pipelining depth for global memory loads. Higher values overlap more loads with computation, hiding memory latency. This is beneficial for memory-bound kernels but uses more shared memory.", "zh-CN": "num_stages 控制全局内存加载的软件流水线深度。更高的值使更多加载与计算重叠，隐藏内存延迟。这对内存密集型内核有益，但使用更多共享内存。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-autotune-004",
+    "question": { "en-US": "What is the `key` parameter in `@triton.autotune` used for?", "zh-CN": "`@triton.autotune` 中的 `key` 参数用于什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A secret key for encrypting the kernel", "zh-CN": "加密内核的密钥" } },
+      { "key": "B", "text": { "en-US": "Names of kernel arguments that determine which cached config to use", "zh-CN": "确定使用哪个缓存配置的内核参数名称" } },
+      { "key": "C", "text": { "en-US": "The name of the output tensor", "zh-CN": "输出张量的名称" } },
+      { "key": "D", "text": { "en-US": "A unique identifier for the kernel in the cache", "zh-CN": "内核在缓存中的唯一标识符" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "The key lists argument names (like ['M', 'N', 'K']) whose values determine the autotuning cache key. When the same values appear again, the previously tuned configuration is reused without re-benchmarking.", "zh-CN": "key 列出参数名称（如 ['M', 'N', 'K']），其值决定自动调优的缓存键。当相同值再次出现时，直接复用之前调优的配置而无需重新基准测试。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-autotune-005",
+    "question": { "en-US": "What is a `triton.Config` object?", "zh-CN": "`triton.Config` 对象是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A runtime configuration for the GPU hardware", "zh-CN": "GPU 硬件的运行时配置" } },
+      { "key": "B", "text": { "en-US": "A set of constexpr kwargs + num_warps + num_stages that defines one autotuning candidate", "zh-CN": "一组 constexpr kwargs + num_warps + num_stages，定义一个自动调优候选配置" } },
+      { "key": "C", "text": { "en-US": "A file that stores autotuning results", "zh-CN": "存储自动调优结果的文件" } },
+      { "key": "D", "text": { "en-US": "A Python dataclass for kernel metadata", "zh-CN": "用于内核元数据的 Python dataclass" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "triton.Config(kwargs={'BLOCK_M': 64, 'BLOCK_N': 32}, num_warps=4, num_stages=2) defines one tuning candidate. The autotune decorator receives a list of Config objects and benchmarks each one.", "zh-CN": "triton.Config(kwargs={'BLOCK_M': 64, 'BLOCK_N': 32}, num_warps=4, num_stages=2) 定义一个调优候选。autotune 装饰器接收 Config 对象的列表并基准测试每个。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-autotune-006",
+    "question": { "en-US": "Which kernel is more likely to benefit from higher `num_stages`?", "zh-CN": "哪种内核更可能从更高的 `num_stages` 中受益？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A compute-bound kernel with many arithmetic operations per byte loaded", "zh-CN": "每加载字节有大量算术运算的计算密集型内核" } },
+      { "key": "B", "text": { "en-US": "A memory-bound kernel that needs to hide global memory latency", "zh-CN": "需要隐藏全局内存延迟的内存密集型内核" } },
+      { "key": "C", "text": { "en-US": "A kernel that performs only scalar operations", "zh-CN": "仅执行标量运算的内核" } },
+      { "key": "D", "text": { "en-US": "A kernel with no loop iterations", "zh-CN": "没有循环迭代的内核" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Software pipelining (num_stages) overlaps memory loads with computation. Memory-bound kernels, which spend most time waiting for data, benefit most because computation can happen while the next block of data is being fetched.", "zh-CN": "软件流水线（num_stages）将内存加载与计算重叠。内存密集型内核大部分时间在等待数据，受益最大，因为在获取下一个数据块时可以进行计算。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "triton-autotune-007",
+    "question": { "en-US": "What is the tradeoff of increasing BLOCK_SIZE in a Triton kernel?", "zh-CN": "在 Triton 内核中增大 BLOCK_SIZE 的权衡是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "More work per program but fewer total programs; may increase register pressure", "zh-CN": "每个程序更多工作但总程序更少；可能增加寄存器压力" } },
+      { "key": "B", "text": { "en-US": "Always improves performance with no downsides", "zh-CN": "总是提高性能没有缺点" } },
+      { "key": "C", "text": { "en-US": "Reduces memory bandwidth but increases latency", "zh-CN": "减少内存带宽但增加延迟" } },
+      { "key": "D", "text": { "en-US": "Only affects compilation time, not runtime", "zh-CN": "仅影响编译时间，不影响运行时" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Larger BLOCK_SIZE means each program processes more elements (better amortization of overhead, potentially better reuse), but uses more registers and shared memory per program, potentially reducing GPU occupancy.", "zh-CN": "更大的 BLOCK_SIZE 意味着每个程序处理更多元素（更好的开销摊销，可能更好的重用），但每个程序使用更多寄存器和共享内存，可能降低 GPU 占用率。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-autotune-008",
+    "question": { "en-US": "When does autotuning re-run benchmarks for a kernel?", "zh-CN": "自动调优何时会重新运行内核的基准测试？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Every time the kernel is called", "zh-CN": "每次调用内核时" } },
+      { "key": "B", "text": { "en-US": "Only when the key argument values change to previously unseen values", "zh-CN": "仅当 key 参数值变为之前未见过的值时" } },
+      { "key": "C", "text": { "en-US": "Once per Python session, at import time", "zh-CN": "每个 Python 会话一次，在导入时" } },
+      { "key": "D", "text": { "en-US": "Never — it only runs during development", "zh-CN": "从不 — 仅在开发期间运行" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Autotuning benchmarks run when a new combination of key argument values is encountered. The winning configuration is cached (in-memory and optionally on disk) for reuse when the same key values appear again.", "zh-CN": "当遇到新的 key 参数值组合时运行自动调优基准测试。获胜的配置被缓存（内存中和可选的磁盘上），以便相同 key 值再次出现时复用。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-autotune-009",
+    "question": { "en-US": "Which configuration parameter typically has the MOST impact on matrix multiplication performance?", "zh-CN": "哪个配置参数通常对矩阵乘法性能影响最大？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "BLOCK_M, BLOCK_N, BLOCK_K (tile sizes)", "zh-CN": "BLOCK_M、BLOCK_N、BLOCK_K（分块大小）" } },
+      { "key": "B", "text": { "en-US": "The order of kernel arguments", "zh-CN": "内核参数的顺序" } },
+      { "key": "C", "text": { "en-US": "The variable naming convention", "zh-CN": "变量命名约定" } },
+      { "key": "D", "text": { "en-US": "The number of comments in the kernel", "zh-CN": "内核中的注释数量" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Tile sizes (BLOCK_M, BLOCK_N, BLOCK_K) determine the size of sub-matrices computed per program, directly affecting data reuse, register usage, shared memory utilization, and tensor core efficiency.", "zh-CN": "分块大小（BLOCK_M、BLOCK_N、BLOCK_K）决定每个程序计算的子矩阵大小，直接影响数据重用、寄存器使用、共享内存利用率和张量核心效率。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-autotune-010",
+    "question": { "en-US": "What is the relationship between num_warps and the number of threads per program?", "zh-CN": "num_warps 与每个程序的线程数是什么关系？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "threads = num_warps * 32", "zh-CN": "threads = num_warps * 32" } },
+      { "key": "B", "text": { "en-US": "threads = num_warps * 64", "zh-CN": "threads = num_warps * 64" } },
+      { "key": "C", "text": { "en-US": "threads = num_warps ^ 2", "zh-CN": "threads = num_warps ^ 2" } },
+      { "key": "D", "text": { "en-US": "There is no fixed relationship", "zh-CN": "没有固定关系" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Each warp consists of exactly 32 threads on NVIDIA GPUs. So num_warps=4 means 128 threads per program instance. Triton abstracts away individual threads, but this determines the parallelism within each block.", "zh-CN": "在 NVIDIA GPU 上每个 warp 恰好由 32 个线程组成。因此 num_warps=4 意味着每个程序实例 128 个线程。Triton 抽象了单个线程，但这决定了每个块内的并行度。" },
+    "difficulty": "easy"
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "triton-memory-001",
+    "question": { "en-US": "What does `tl.load(ptr + offsets, mask=mask, other=0.0)` do when `mask` is False for some elements?", "zh-CN": "当某些元素的 `mask` 为 False 时，`tl.load(ptr + offsets, mask=mask, other=0.0)` 做了什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Raises an error for masked elements", "zh-CN": "对被掩码的元素抛出错误" } },
+      { "key": "B", "text": { "en-US": "Returns 0.0 for masked elements without accessing memory", "zh-CN": "对被掩码的元素返回 0.0 且不访问内存" } },
+      { "key": "C", "text": { "en-US": "Loads all elements and sets masked ones to 0.0 afterward", "zh-CN": "加载所有元素然后将被掩码的设置为 0.0" } },
+      { "key": "D", "text": { "en-US": "Skips the entire load operation", "zh-CN": "跳过整个加载操作" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "When mask is False, tl.load skips that memory access entirely and substitutes the `other` value (0.0). This is crucial for handling boundary conditions where offsets may be out-of-bounds.", "zh-CN": "当 mask 为 False 时，tl.load 完全跳过该内存访问并替换为 `other` 值（0.0）。这对于处理偏移量可能越界的边界条件至关重要。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-memory-002",
+    "question": { "en-US": "Why is masking necessary in most Triton kernels?", "zh-CN": "为什么大多数 Triton 内核中都需要掩码？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "To improve performance by skipping unnecessary computation", "zh-CN": "通过跳过不必要的计算来提高性能" } },
+      { "key": "B", "text": { "en-US": "Because BLOCK_SIZE may not evenly divide the input size, causing out-of-bounds access", "zh-CN": "因为 BLOCK_SIZE 可能无法整除输入大小，导致越界访问" } },
+      { "key": "C", "text": { "en-US": "Triton requires masks for all load/store operations", "zh-CN": "Triton 要求所有 load/store 操作都使用掩码" } },
+      { "key": "D", "text": { "en-US": "To enable branch prediction on the GPU", "zh-CN": "为了在 GPU 上启用分支预测" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "When the total number of elements isn't a multiple of BLOCK_SIZE, the last block will contain indices that exceed the array bounds. Masks prevent out-of-bounds memory access.", "zh-CN": "当元素总数不是 BLOCK_SIZE 的倍数时，最后一个块会包含超出数组边界的索引。掩码防止越界内存访问。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-memory-003",
+    "question": { "en-US": "How do you compute 2D memory offsets for a matrix of shape (M, N) stored in row-major order?", "zh-CN": "如何计算以行主序存储的 (M, N) 矩阵的二维内存偏移量？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "row_offsets * N + col_offsets", "zh-CN": "row_offsets * N + col_offsets" } },
+      { "key": "B", "text": { "en-US": "row_offsets + col_offsets * M", "zh-CN": "row_offsets + col_offsets * M" } },
+      { "key": "C", "text": { "en-US": "row_offsets * col_offsets", "zh-CN": "row_offsets * col_offsets" } },
+      { "key": "D", "text": { "en-US": "row_offsets + col_offsets", "zh-CN": "row_offsets + col_offsets" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "In row-major layout, elements in the same row are contiguous. The offset is: row_index * number_of_columns + col_index. Using broadcasting: offs = row_offsets[:, None] * N + col_offsets[None, :]", "zh-CN": "在行主序布局中，同一行的元素是连续的。偏移量为：行索引 * 列数 + 列索引。使用广播：offs = row_offsets[:, None] * N + col_offsets[None, :]" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-memory-004",
+    "question": { "en-US": "What does `tl.store(ptr + offsets, values, mask=mask)` do when mask is False?", "zh-CN": "`tl.store(ptr + offsets, values, mask=mask)` 在 mask 为 False 时做什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Writes zeros to the masked positions", "zh-CN": "向被掩码位置写入零" } },
+      { "key": "B", "text": { "en-US": "Skips the write for masked positions — memory is unchanged", "zh-CN": "跳过被掩码位置的写入 — 内存不变" } },
+      { "key": "C", "text": { "en-US": "Raises an out-of-bounds error", "zh-CN": "抛出越界错误" } },
+      { "key": "D", "text": { "en-US": "Writes NaN to masked positions", "zh-CN": "向被掩码位置写入 NaN" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "When the mask is False, tl.store simply skips that memory write. The original memory content at those positions remains unchanged. This is essential for safely handling boundary elements.", "zh-CN": "当 mask 为 False 时，tl.store 直接跳过该内存写入。这些位置的原始内存内容保持不变。这对于安全处理边界元素至关重要。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-memory-005",
+    "question": { "en-US": "What is the purpose of using `stride` in Triton memory access patterns?", "zh-CN": "在 Triton 内存访问模式中使用 `stride` 的目的是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "To define the BLOCK_SIZE for the kernel", "zh-CN": "定义内核的 BLOCK_SIZE" } },
+      { "key": "B", "text": { "en-US": "To handle non-contiguous memory layouts (e.g., transposed or sliced tensors)", "zh-CN": "处理非连续内存布局（如转置或切片的张量）" } },
+      { "key": "C", "text": { "en-US": "To enable parallel memory access across warps", "zh-CN": "启用 warp 间的并行内存访问" } },
+      { "key": "D", "text": { "en-US": "To compress memory usage", "zh-CN": "压缩内存使用" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Strides specify the number of elements to skip when moving along each dimension. They're crucial for supporting non-contiguous tensors (transposed, sliced, or padded) correctly. Use x.stride(dim) from PyTorch.", "zh-CN": "步长指定沿每个维度移动时要跳过的元素数。它们对于正确支持非连续张量（转置、切片或填充）至关重要。使用 PyTorch 的 x.stride(dim) 获取。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-memory-006",
+    "question": { "en-US": "What is memory coalescing in the context of GPU programming?", "zh-CN": "在 GPU 编程中，内存合并（memory coalescing）是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Combining multiple small allocations into one large allocation", "zh-CN": "将多个小分配合并为一个大分配" } },
+      { "key": "B", "text": { "en-US": "Merging adjacent memory accesses from threads in a warp into fewer transactions", "zh-CN": "将 warp 中线程的相邻内存访问合并为更少的事务" } },
+      { "key": "C", "text": { "en-US": "Compressing data before storing to global memory", "zh-CN": "将数据压缩后存储到全局内存" } },
+      { "key": "D", "text": { "en-US": "Loading data from multiple GPUs simultaneously", "zh-CN": "同时从多个 GPU 加载数据" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Memory coalescing merges memory requests from threads in a warp that access consecutive addresses into a single wide memory transaction. This dramatically improves memory bandwidth utilization.", "zh-CN": "内存合并将 warp 中访问连续地址的线程的内存请求合并为单个宽内存事务。这显著提高了内存带宽利用率。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-memory-007",
+    "question": { "en-US": "In Triton, how do you create a 2D block of offsets using two 1D ranges?", "zh-CN": "在 Triton 中，如何使用两个一维范围创建二维偏移量块？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "tl.meshgrid(row_offs, col_offs)", "zh-CN": "tl.meshgrid(row_offs, col_offs)" } },
+      { "key": "B", "text": { "en-US": "row_offs[:, None] and col_offs[None, :] (broadcasting)", "zh-CN": "row_offs[:, None] 和 col_offs[None, :] （广播）" } },
+      { "key": "C", "text": { "en-US": "tl.stack(row_offs, col_offs)", "zh-CN": "tl.stack(row_offs, col_offs)" } },
+      { "key": "D", "text": { "en-US": "tl.reshape(row_offs, col_offs)", "zh-CN": "tl.reshape(row_offs, col_offs)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Triton uses NumPy-style broadcasting. row_offs[:, None] creates shape (M, 1) and col_offs[None, :] creates (1, N). Combined operations broadcast to shape (M, N). This is the standard pattern for 2D memory access.", "zh-CN": "Triton 使用 NumPy 风格的广播。row_offs[:, None] 创建形状 (M, 1)，col_offs[None, :] 创建 (1, N)。组合操作广播为 (M, N) 形状。这是二维内存访问的标准模式。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-memory-008",
+    "question": { "en-US": "What happens if you call `tl.load(ptr + offsets)` without a mask and some offsets are out of bounds?", "zh-CN": "如果调用 `tl.load(ptr + offsets)` 不带掩码且某些偏移量越界会怎样？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "It returns zeros for out-of-bounds positions", "zh-CN": "对越界位置返回零" } },
+      { "key": "B", "text": { "en-US": "Undefined behavior — may crash, return garbage, or silently corrupt data", "zh-CN": "未定义行为 — 可能崩溃、返回垃圾数据或静默损坏数据" } },
+      { "key": "C", "text": { "en-US": "Python raises an IndexError", "zh-CN": "Python 抛出 IndexError" } },
+      { "key": "D", "text": { "en-US": "The kernel is automatically recompiled with boundary checks", "zh-CN": "内核会自动重新编译并带有边界检查" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Without a mask, out-of-bounds memory access is undefined behavior on the GPU. It may read garbage values, cause a segfault, or silently produce incorrect results. Always use masks when offsets may exceed bounds.", "zh-CN": "没有掩码时，GPU 上的越界内存访问是未定义行为。可能读取垃圾值、导致段错误或静默产生错误结果。当偏移量可能越界时务必使用掩码。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-memory-009",
+    "question": { "en-US": "When loading a row of a matrix with `BLOCK_SIZE > N` (number of columns), how should you handle the padding?", "zh-CN": "用 `BLOCK_SIZE > N`（列数）加载矩阵的一行时，应如何处理填充？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "No special handling needed — padding is always zero", "zh-CN": "不需要特殊处理 — 填充始终为零" } },
+      { "key": "B", "text": { "en-US": "Use mask = offsets < N with other=0.0 and apply tl.where before reductions", "zh-CN": "使用 mask = offsets < N 配合 other=0.0，并在归约前应用 tl.where" } },
+      { "key": "C", "text": { "en-US": "Pad the input matrix to be a multiple of BLOCK_SIZE", "zh-CN": "将输入矩阵填充为 BLOCK_SIZE 的倍数" } },
+      { "key": "D", "text": { "en-US": "Reduce BLOCK_SIZE to match N", "zh-CN": "将 BLOCK_SIZE 缩小到匹配 N" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Using mask and other=0.0 safely loads the row. However, for operations like variance calculation, the padded zeros after mean subtraction become -mean and pollute results. Use tl.where(mask, val, 0.0) before reductions to explicitly zero out padding.", "zh-CN": "使用 mask 和 other=0.0 可以安全加载行。但对于方差计算等操作，减去均值后的填充零变成 -mean 会污染结果。在归约前使用 tl.where(mask, val, 0.0) 显式将填充清零。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "triton-memory-010",
+    "question": { "en-US": "What is the default value of the `other` parameter in `tl.load` when using a mask?", "zh-CN": "`tl.load` 使用掩码时 `other` 参数的默认值是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "0", "zh-CN": "0" } },
+      { "key": "B", "text": { "en-US": "None — it must be specified when mask is used", "zh-CN": "None — 使用掩码时必须指定" } },
+      { "key": "C", "text": { "en-US": "NaN", "zh-CN": "NaN" } },
+      { "key": "D", "text": { "en-US": "Undefined (behavior depends on GPU hardware)", "zh-CN": "未定义（行为取决于 GPU 硬件）" } }
+    ],
+    "answer": "D",
+    "explanation": { "en-US": "If mask is provided but other is not, the values at masked-out positions are undefined. It is best practice to always specify `other` explicitly when using masks to avoid unpredictable behavior.", "zh-CN": "如果提供了 mask 但未指定 other，被掩码位置的值是未定义的。最佳实践是使用掩码时始终显式指定 `other` 以避免不可预测的行为。" },
+    "difficulty": "hard"
+  }
+]

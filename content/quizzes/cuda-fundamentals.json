@@ -1,0 +1,132 @@
+[
+  {
+    "id": "cuda-fund-001",
+    "question": { "en-US": "What is the CUDA execution hierarchy from smallest to largest?", "zh-CN": "CUDA 执行层次从小到大是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Grid → Block → Thread", "zh-CN": "网格 → 线程块 → 线程" } },
+      { "key": "B", "text": { "en-US": "Thread → Warp → Block → Grid", "zh-CN": "线程 → Warp → 线程块 → 网格" } },
+      { "key": "C", "text": { "en-US": "Warp → Thread → Block → Grid", "zh-CN": "Warp → 线程 → 线程块 → 网格" } },
+      { "key": "D", "text": { "en-US": "Thread → Block → Warp → Grid", "zh-CN": "线程 → 线程块 → Warp → 网格" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "The hierarchy is: Thread (smallest) → Warp (32 threads) → Block (multiple warps) → Grid (all blocks). A kernel launch creates a grid of blocks, each block contains warps of threads.", "zh-CN": "层次结构为：线程（最小）→ Warp（32 个线程）→ 线程块（多个 warp）→ 网格（所有块）。内核启动创建一个块的网格，每个块包含线程的 warp。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "cuda-fund-002",
+    "question": { "en-US": "What is the maximum number of threads per block on modern NVIDIA GPUs?", "zh-CN": "现代 NVIDIA GPU 上每个块的最大线程数是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "256", "zh-CN": "256" } },
+      { "key": "B", "text": { "en-US": "512", "zh-CN": "512" } },
+      { "key": "C", "text": { "en-US": "1024", "zh-CN": "1024" } },
+      { "key": "D", "text": { "en-US": "2048", "zh-CN": "2048" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "Since compute capability 2.0 (Fermi), the maximum threads per block is 1024. This means a block can have at most 32 warps (1024/32).", "zh-CN": "自计算能力 2.0（Fermi）以来，每个块的最大线程数为 1024。这意味着一个块最多可以有 32 个 warp（1024/32）。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "cuda-fund-003",
+    "question": { "en-US": "What does `__syncthreads()` do in CUDA?", "zh-CN": "CUDA 中 `__syncthreads()` 做什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Synchronizes all threads across all blocks in the grid", "zh-CN": "同步网格中所有块的所有线程" } },
+      { "key": "B", "text": { "en-US": "Synchronizes all threads within the same block (barrier)", "zh-CN": "同步同一块内的所有线程（栅栏同步）" } },
+      { "key": "C", "text": { "en-US": "Synchronizes CPU and GPU execution", "zh-CN": "同步 CPU 和 GPU 执行" } },
+      { "key": "D", "text": { "en-US": "Synchronizes memory between shared and global memory", "zh-CN": "同步共享内存和全局内存之间的数据" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "__syncthreads() is a block-level barrier: all threads in the block must reach this point before any can proceed. It's essential when threads share data through shared memory. There is no grid-level sync within a kernel.", "zh-CN": "__syncthreads() 是块级栅栏：块中所有线程必须到达此点后才能继续。当线程通过共享内存共享数据时这是必需的。内核内没有网格级同步。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "cuda-fund-004",
+    "question": { "en-US": "What is coalesced memory access in CUDA?", "zh-CN": "CUDA 中的合并内存访问是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "When all threads in a warp access the same single memory address", "zh-CN": "当 warp 中所有线程访问同一个内存地址" } },
+      { "key": "B", "text": { "en-US": "When threads in a warp access consecutive, aligned memory addresses", "zh-CN": "当 warp 中的线程访问连续、对齐的内存地址" } },
+      { "key": "C", "text": { "en-US": "When memory is allocated in contiguous physical pages", "zh-CN": "当内存在连续物理页面中分配" } },
+      { "key": "D", "text": { "en-US": "When GPU and CPU share the same physical memory", "zh-CN": "当 GPU 和 CPU 共享相同的物理内存" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Coalesced access occurs when threads in a warp access adjacent memory addresses that fit in one or few cache lines. This maximizes memory bandwidth. Thread i accessing address base + i * sizeof(element) is the ideal pattern.", "zh-CN": "合并访问发生在 warp 中的线程访问适合一个或几个缓存行的相邻内存地址时。这最大化了内存带宽。线程 i 访问地址 base + i * sizeof(element) 是理想模式。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "cuda-fund-005",
+    "question": { "en-US": "What is the difference between `cudaMemcpy` and `cudaMemcpyAsync`?", "zh-CN": "`cudaMemcpy` 和 `cudaMemcpyAsync` 有什么区别？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "cudaMemcpyAsync is always faster", "zh-CN": "cudaMemcpyAsync 总是更快" } },
+      { "key": "B", "text": { "en-US": "cudaMemcpy blocks the host, cudaMemcpyAsync returns immediately and runs in a stream", "zh-CN": "cudaMemcpy 阻塞主机，cudaMemcpyAsync 立即返回并在流中运行" } },
+      { "key": "C", "text": { "en-US": "cudaMemcpyAsync copies data in chunks, cudaMemcpy copies all at once", "zh-CN": "cudaMemcpyAsync 分块复制数据，cudaMemcpy 一次复制全部" } },
+      { "key": "D", "text": { "en-US": "They are identical — Async is just an alias", "zh-CN": "它们完全相同 — Async 只是别名" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "cudaMemcpy is synchronous: the CPU waits until the copy completes. cudaMemcpyAsync is asynchronous: it returns immediately and the copy runs in a CUDA stream, allowing CPU-GPU overlap.", "zh-CN": "cudaMemcpy 是同步的：CPU 等待直到复制完成。cudaMemcpyAsync 是异步的：它立即返回，复制在 CUDA 流中运行，允许 CPU-GPU 重叠。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "cuda-fund-006",
+    "question": { "en-US": "What is a CUDA stream?", "zh-CN": "什么是 CUDA 流？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A sequence of operations that execute in order on the GPU", "zh-CN": "在 GPU 上按顺序执行的操作序列" } },
+      { "key": "B", "text": { "en-US": "A data transfer channel between CPU and GPU", "zh-CN": "CPU 和 GPU 之间的数据传输通道" } },
+      { "key": "C", "text": { "en-US": "A continuous flow of data from memory to compute units", "zh-CN": "从内存到计算单元的连续数据流" } },
+      { "key": "D", "text": { "en-US": "A method for streaming video output from the GPU", "zh-CN": "从 GPU 流式传输视频输出的方法" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "A CUDA stream is a sequence of operations (kernel launches, memory copies) that execute in order. Operations in different streams can execute concurrently, enabling overlap of computation and data transfer.", "zh-CN": "CUDA 流是按顺序执行的操作序列（内核启动、内存复制）。不同流中的操作可以并发执行，实现计算和数据传输的重叠。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "cuda-fund-007",
+    "question": { "en-US": "What is the SIMT (Single Instruction, Multiple Threads) execution model?", "zh-CN": "什么是 SIMT（单指令多线程）执行模型？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Each thread runs completely independent instructions", "zh-CN": "每个线程运行完全独立的指令" } },
+      { "key": "B", "text": { "en-US": "All threads in a warp execute the same instruction but on different data", "zh-CN": "warp 中所有线程执行相同指令但处理不同数据" } },
+      { "key": "C", "text": { "en-US": "Multiple GPUs execute the same kernel simultaneously", "zh-CN": "多个 GPU 同时执行同一内核" } },
+      { "key": "D", "text": { "en-US": "A single thread processes multiple data elements sequentially", "zh-CN": "单个线程按顺序处理多个数据元素" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "In SIMT, all 32 threads in a warp share the same program counter and execute the same instruction each cycle, but each thread operates on its own data (different registers, different memory addresses).", "zh-CN": "在 SIMT 中，warp 中所有 32 个线程共享相同的程序计数器，每个周期执行相同的指令，但每个线程操作自己的数据（不同寄存器，不同内存地址）。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "cuda-fund-008",
+    "question": { "en-US": "What is bank conflict in shared memory?", "zh-CN": "共享内存中的 bank 冲突是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "When two blocks try to use the same shared memory region", "zh-CN": "当两个块尝试使用相同的共享内存区域" } },
+      { "key": "B", "text": { "en-US": "When multiple threads in a warp access different addresses in the same memory bank", "zh-CN": "当 warp 中多个线程访问同一内存 bank 中的不同地址" } },
+      { "key": "C", "text": { "en-US": "When shared memory runs out of space", "zh-CN": "当共享内存空间不足" } },
+      { "key": "D", "text": { "en-US": "When the memory controller fails to allocate banks", "zh-CN": "当内存控制器无法分配 bank" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Shared memory is divided into 32 banks. When multiple threads access different addresses in the same bank, accesses are serialized, reducing throughput. Careful data layout avoids bank conflicts.", "zh-CN": "共享内存被分为 32 个 bank。当多个线程访问同一 bank 中的不同地址时，访问被串行化，降低吞吐量。仔细的数据布局可以避免 bank 冲突。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "cuda-fund-009",
+    "question": { "en-US": "In CUDA, what uniquely identifies a thread within the entire grid?", "zh-CN": "在 CUDA 中，什么在整个网格内唯一标识一个线程？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "threadIdx.x alone", "zh-CN": "仅 threadIdx.x" } },
+      { "key": "B", "text": { "en-US": "blockIdx.x * blockDim.x + threadIdx.x", "zh-CN": "blockIdx.x * blockDim.x + threadIdx.x" } },
+      { "key": "C", "text": { "en-US": "blockIdx.x + threadIdx.x", "zh-CN": "blockIdx.x + threadIdx.x" } },
+      { "key": "D", "text": { "en-US": "gridDim.x * threadIdx.x", "zh-CN": "gridDim.x * threadIdx.x" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "threadIdx.x is only unique within a block. The global thread ID is: blockIdx.x * blockDim.x + threadIdx.x. This is analogous to Triton's pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE).", "zh-CN": "threadIdx.x 仅在块内唯一。全局线程 ID 为：blockIdx.x * blockDim.x + threadIdx.x。这类似于 Triton 的 pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "cuda-fund-010",
+    "question": { "en-US": "What is the purpose of `cudaDeviceSynchronize()`?", "zh-CN": "`cudaDeviceSynchronize()` 的目的是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Synchronizes two GPUs in a multi-GPU setup", "zh-CN": "在多 GPU 设置中同步两个 GPU" } },
+      { "key": "B", "text": { "en-US": "Blocks the CPU until all pending GPU operations complete", "zh-CN": "阻塞 CPU 直到所有待处理的 GPU 操作完成" } },
+      { "key": "C", "text": { "en-US": "Synchronizes shared memory with global memory", "zh-CN": "同步共享内存和全局内存" } },
+      { "key": "D", "text": { "en-US": "Resets the GPU to its initial state", "zh-CN": "将 GPU 重置为初始状态" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "cudaDeviceSynchronize() is a host-side barrier that blocks the CPU thread until all previously issued CUDA operations (kernels, memcpy) across all streams have completed. Useful for timing and debugging.", "zh-CN": "cudaDeviceSynchronize() 是主机端栅栏，阻塞 CPU 线程直到所有先前发出的 CUDA 操作（内核、内存复制）在所有流上完成。对计时和调试有用。" },
+    "difficulty": "easy"
+  }
+]

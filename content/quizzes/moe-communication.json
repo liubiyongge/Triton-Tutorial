@@ -1,0 +1,230 @@
+[
+  {
+    "id": "moe-comm-001",
+    "question": {
+      "en-US": "What is the primary communication primitive used in Expert Parallelism (EP)?",
+      "zh-CN": "专家并行 (EP) 中使用的主要通信原语是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "AllReduce", "zh-CN": "AllReduce" } },
+      { "key": "B", "text": { "en-US": "All-to-All", "zh-CN": "All-to-All" } },
+      { "key": "C", "text": { "en-US": "Broadcast", "zh-CN": "Broadcast" } },
+      { "key": "D", "text": { "en-US": "AllGather", "zh-CN": "AllGather" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "EP uses All-to-All communication where each GPU sends tokens destined for experts on other GPUs, and receives tokens destined for its local experts. This is like a 'matrix transpose' of data—GPU 0 sends Expert-2 tokens to GPU 1, while GPU 1 sends Expert-0 tokens to GPU 0, simultaneously.",
+      "zh-CN": "EP 使用 All-to-All 通信，每个 GPU 将发往其他 GPU 上专家的 Token 发送出去，同时接收发往其本地专家的 Token。这类似于数据的「矩阵转置「——GPU 0 将专家 2 的 Token 发给 GPU 1，同时 GPU 1 将专家 0 的 Token 发给 GPU 0。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-comm-002",
+    "question": {
+      "en-US": "How does the communication pattern of All-to-All (EP) differ from AllReduce (TP)?",
+      "zh-CN": "All-to-All (EP) 的通信模式与 AllReduce (TP) 有何不同？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "AllReduce has variable data volume while All-to-All is fixed", "zh-CN": "AllReduce 的数据量是可变的，而 All-to-All 是固定的" } },
+      { "key": "B", "text": { "en-US": "All-to-All has routing-dependent, bursty traffic while AllReduce has uniform, predictable volume", "zh-CN": "All-to-All 的流量是路由依赖的突发性流量，而 AllReduce 的量是均匀可预测的" } },
+      { "key": "C", "text": { "en-US": "AllReduce is used only for cross-node communication while All-to-All is intra-node only", "zh-CN": "AllReduce 仅用于跨节点通信，而 All-to-All 仅用于节点内" } },
+      { "key": "D", "text": { "en-US": "They have identical communication patterns but different use cases", "zh-CN": "它们的通信模式相同，但使用场景不同" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "AllReduce (used in TP) produces predictable, uniform communication: each GPU sends/receives ~2×data_size regardless of input. All-to-All (used in EP) has variable, routing-dependent traffic—if most tokens go to Expert 3 on GPU 1, GPU 1 receives a disproportionate amount of data, creating hotspots.",
+      "zh-CN": "AllReduce（用于 TP）产生可预测的均匀通信：每个 GPU 发送/接收约 2×data_size，与输入无关。All-to-All（用于 EP）的流量是可变的、路由依赖的——如果大多数 Token 发往 GPU 1 上的专家 3，则 GPU 1 接收不成比例的数据量，造成热点。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-comm-003",
+    "question": {
+      "en-US": "How can Communication-Computation Overlap be achieved in MoE inference using CUDA Streams?",
+      "zh-CN": "如何使用 CUDA Stream 在 MoE 推理中实现通信-计算重叠？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Run All-to-All for layer N+1 on one stream while computing expert outputs for layer N on another stream", "zh-CN": "在一个流上运行第 N+1 层的 All-to-All，同时在另一个流上计算第 N 层的专家输出" } },
+      { "key": "B", "text": { "en-US": "Use a single stream but interleave compute and communication instructions", "zh-CN": "使用单个流但交错计算和通信指令" } },
+      { "key": "C", "text": { "en-US": "Pre-compute all expert routing decisions before executing any communication", "zh-CN": "在执行任何通信之前预计算所有专家路由决策" } },
+      { "key": "D", "text": { "en-US": "Overlap is not possible because All-to-All requires GPU synchronization", "zh-CN": "重叠不可能，因为 All-to-All 需要 GPU 同步" } }
+    ],
+    "answer": "A",
+    "explanation": {
+      "en-US": "By using separate CUDA streams, the GPU can overlap independent operations: Stream 0 executes expert computation for layer N, while Stream 1 simultaneously runs All-to-All to dispatch tokens for layer N+1. This hides communication latency behind computation, similar to double buffering in database I/O.",
+      "zh-CN": "通过使用独立的 CUDA Stream，GPU 可以重叠独立操作：Stream 0 执行第 N 层的专家计算，同时 Stream 1 运行 All-to-All 为第 N+1 层调度 Token。这将通信延迟隐藏在计算之后，类似于数据库 I/O 中的双缓冲。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-comm-004",
+    "question": {
+      "en-US": "Why does DeepSeek need custom cross-node communication operators for MoE?",
+      "zh-CN": "为什么 DeepSeek 需要为 MoE 定制跨节点通信算子？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Standard NCCL does not support MoE models at all", "zh-CN": "标准 NCCL 完全不支持 MoE 模型" } },
+      { "key": "B", "text": { "en-US": "Cross-node InfiniBand bandwidth becomes the bottleneck for frequent All-to-All with many experts", "zh-CN": "跨节点 InfiniBand 带宽成为大量专家频繁 All-to-All 的瓶颈" } },
+      { "key": "C", "text": { "en-US": "Custom operators are needed because MoE uses a different GPU instruction set", "zh-CN": "需要自定义算子，因为 MoE 使用不同的 GPU 指令集" } },
+      { "key": "D", "text": { "en-US": "DeepSeek's GPUs lack NVLink, so custom PCIe drivers are required", "zh-CN": "DeepSeek 的 GPU 没有 NVLink，所以需要自定义 PCIe 驱动" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "With 256 fine-grained experts across multiple nodes, EP requires frequent All-to-All communication. Cross-node IB bandwidth is much lower than intra-node NVLink. Standard NCCL All-to-All is not optimized for the bursty, imbalanced patterns of MoE routing. DeepSeek designs custom operators that better pipeline and schedule these transfers.",
+      "zh-CN": "256 个细粒度专家分布在多个节点上，EP 需要频繁的 All-to-All 通信。跨节点 IB 带宽远低于节点内 NVLink。标准 NCCL 的 All-to-All 未针对 MoE 路由的突发性不均衡模式优化。DeepSeek 设计了定制算子，更好地流水线化和调度这些传输。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-comm-005",
+    "question": {
+      "en-US": "When running DeepSeek-V3 on 8 GPUs with Expert Parallelism, each GPU hosts how many experts?",
+      "zh-CN": "在 8 个 GPU 上以专家并行运行 DeepSeek-V3 时，每个 GPU 托管多少个专家？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "8 experts", "zh-CN": "8 个专家" } },
+      { "key": "B", "text": { "en-US": "32 experts", "zh-CN": "32 个专家" } },
+      { "key": "C", "text": { "en-US": "256 experts", "zh-CN": "256 个专家" } },
+      { "key": "D", "text": { "en-US": "1 expert", "zh-CN": "1 个专家" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "DeepSeek-V3 has 256 experts. With EP across 8 GPUs, experts are evenly distributed: 256 / 8 = 32 experts per GPU. Each token must be routed to the correct GPU via All-to-All before its assigned expert can process it.",
+      "zh-CN": "DeepSeek-V3 有 256 个专家。在 8 个 GPU 上做 EP 时，专家均匀分布：256 / 8 = 32 个专家/GPU。每个 Token 必须通过 All-to-All 路由到正确的 GPU，然后其分配的专家才能处理它。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-comm-006",
+    "question": {
+      "en-US": "What is the fundamental difference between Tensor Parallelism (TP) and Expert Parallelism (EP) for MoE?",
+      "zh-CN": "对于 MoE，张量并行 (TP) 和专家并行 (EP) 的根本区别是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "TP splits each expert's weights across GPUs; EP assigns entire experts to different GPUs", "zh-CN": "TP 将每个专家的权重分割到多个 GPU；EP 将完整的专家分配到不同 GPU" } },
+      { "key": "B", "text": { "en-US": "TP is faster than EP in all scenarios", "zh-CN": "TP 在所有场景下都比 EP 快" } },
+      { "key": "C", "text": { "en-US": "EP splits attention heads across GPUs while TP splits expert FFN layers", "zh-CN": "EP 将注意力头分割到多个 GPU，而 TP 分割专家 FFN 层" } },
+      { "key": "D", "text": { "en-US": "They are different names for the same parallelism strategy", "zh-CN": "它们是同一并行策略的不同名称" } }
+    ],
+    "answer": "A",
+    "explanation": {
+      "en-US": "TP splits the weight matrices of each expert across GPUs—every GPU participates in computing every expert's output using AllReduce. EP assigns whole experts to specific GPUs—tokens must be sent to the GPU hosting their target expert via All-to-All. EP is preferred when the number of experts is large enough to fill all GPUs.",
+      "zh-CN": "TP 将每个专家的权重矩阵分割到多个 GPU——每个 GPU 参与计算每个专家的输出，使用 AllReduce。EP 将完整的专家分配到特定 GPU——Token 必须通过 All-to-All 发送到托管其目标专家的 GPU。当专家数量足够多时，EP 更优。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-comm-007",
+    "question": {
+      "en-US": "In EP mode, why does the dispatch-combine pattern require TWO All-to-All operations per MoE layer?",
+      "zh-CN": "在 EP 模式下，为什么 dispatch-combine 模式每个 MoE 层需要两次 All-to-All 操作？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "First All-to-All dispatches tokens to expert GPUs; second All-to-All gathers results back to original GPUs", "zh-CN": "第一次 All-to-All 将 Token 分派到专家 GPU；第二次 All-to-All 将结果收集回原始 GPU" } },
+      { "key": "B", "text": { "en-US": "First All-to-All sends weights; second All-to-All sends activations", "zh-CN": "第一次 All-to-All 发送权重；第二次 All-to-All 发送激活值" } },
+      { "key": "C", "text": { "en-US": "The second All-to-All is for gradient synchronization only", "zh-CN": "第二次 All-to-All 仅用于梯度同步" } },
+      { "key": "D", "text": { "en-US": "One All-to-All is for NVLink and the other for InfiniBand", "zh-CN": "一次 All-to-All 用于 NVLink，另一次用于 InfiniBand" } }
+    ],
+    "answer": "A",
+    "explanation": {
+      "en-US": "The dispatch-combine pattern: (1) Dispatch All-to-All: each GPU sends tokens to the GPU hosting their assigned expert. (2) Each GPU runs its local experts on received tokens. (3) Combine All-to-All: each GPU sends computed results back to the GPU where the tokens originated. This round-trip is required because the final output must be assembled on the original GPU for the next layer.",
+      "zh-CN": "dispatch-combine 模式：(1) Dispatch All-to-All：每个 GPU 将 Token 发送到托管其分配专家的 GPU。(2) 每个 GPU 对收到的 Token 运行本地专家。(3) Combine All-to-All：每个 GPU 将计算结果发回 Token 来源的 GPU。这种往返是必需的，因为最终输出必须在原始 GPU 上组装，以供下一层使用。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-comm-008",
+    "question": {
+      "en-US": "What makes MoE's decode phase significantly more memory-bound than a dense model's decode phase?",
+      "zh-CN": "是什么使 MoE 的解码阶段比稠密模型的解码阶段更严重地受内存限制？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "MoE uses larger KV caches that consume all available memory", "zh-CN": "MoE 使用更大的 KV 缓存，消耗所有可用内存" } },
+      { "key": "B", "text": { "en-US": "Each decode step loads different expert weights from HBM randomly, with tiny batch-1 matrix multiplications", "zh-CN": "每个解码步骤从 HBM 随机加载不同的专家权重，进行微小的 batch-1 矩阵乘法" } },
+      { "key": "C", "text": { "en-US": "MoE models have more attention heads that increase memory traffic", "zh-CN": "MoE 模型有更多的注意力头，增加内存流量" } },
+      { "key": "D", "text": { "en-US": "Dense models skip the FFN layer during decode, but MoE cannot", "zh-CN": "稠密模型在解码期间跳过 FFN 层，但 MoE 不能" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "In decode, each step generates one token. For MoE: (1) Route determines which experts to use—unpredictable, so no prefetching. (2) Load those experts' weights from HBM—random access pattern. (3) Compute tiny [1, H] × [H, F] matmuls—extremely low arithmetic intensity. Dense models always load the same fixed FFN weights, enabling prefetch. MoE's random expert access makes L2 cache nearly useless.",
+      "zh-CN": "在解码中，每步生成一个 Token。对于 MoE：(1) 路由决定使用哪些专家——不可预测，无法预取。(2) 从 HBM 加载那些专家的权重——随机访问模式。(3) 计算微小的 [1, H] × [H, F] 矩阵乘法——极低的算术强度。稠密模型始终加载相同的固定 FFN 权重，可以预取。MoE 的随机专家访问使 L2 缓存几乎无用。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-comm-009",
+    "question": {
+      "en-US": "Why does increasing the number of fine-grained experts (e.g., from 8 to 256) hurt L2 cache hit rate?",
+      "zh-CN": "为什么增加细粒度专家数量（例如从 8 增加到 256）会降低 L2 缓存命中率？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "More experts means larger L2 cache allocation, causing overflow", "zh-CN": "更多专家意味着更大的 L2 缓存分配，导致溢出" } },
+      { "key": "B", "text": { "en-US": "With more experts, activation patterns become more random, preventing cache lines from being reused", "zh-CN": "专家越多，激活模式越随机，阻止缓存行被重用" } },
+      { "key": "C", "text": { "en-US": "L2 cache does not store expert weights, so the number of experts is irrelevant", "zh-CN": "L2 缓存不存储专家权重，所以专家数量无关" } },
+      { "key": "D", "text": { "en-US": "Fine-grained experts use different memory alignment that bypasses L2 cache", "zh-CN": "细粒度专家使用绕过 L2 缓存的不同内存对齐方式" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "With 8 experts, each token visits one of 8 possible weight sets—cache has a reasonable chance of containing recently-used expert weights. With 256 experts and Top-8 routing, the active set changes dramatically per step (8 out of 256 possible combinations). The working set is too large and too random for L2 to provide meaningful caching benefit.",
+      "zh-CN": "8 个专家时，每个 Token 访问 8 个可能权重集中的一个——缓存有合理的机会包含最近使用的专家权重。256 个专家和 Top-8 路由时，活跃集每步剧烈变化（256 种可能组合中的 8 种）。工作集太大、太随机，L2 无法提供有意义的缓存收益。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-comm-010",
+    "question": {
+      "en-US": "In MoE, during the prefill (first token) phase, the computation is typically:",
+      "zh-CN": "在 MoE 中，预填充（首 Token）阶段的计算通常是："
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Memory-bound due to large KV cache reads", "zh-CN": "由于大量 KV 缓存读取而受内存限制" } },
+      { "key": "B", "text": { "en-US": "Compute-bound because many tokens are processed simultaneously through experts", "zh-CN": "计算受限，因为许多 Token 同时通过专家处理" } },
+      { "key": "C", "text": { "en-US": "Network-bound due to All-to-All communication", "zh-CN": "由于 All-to-All 通信而受网络限制" } },
+      { "key": "D", "text": { "en-US": "Equally compute-bound and memory-bound", "zh-CN": "同等地受计算和内存限制" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "During prefill, the entire input prompt is processed at once—hundreds or thousands of tokens flow through the MoE layer simultaneously. This creates large matrix multiplications (high arithmetic intensity) even for individual experts. The GPU cores are kept busy, making prefill compute-bound rather than memory-bound.",
+      "zh-CN": "在预填充期间，整个输入提示一次性处理——数百或数千个 Token 同时流经 MoE 层。这即使对单个专家也产生大的矩阵乘法（高算术强度）。GPU 核心保持忙碌，使预填充是计算受限而非内存受限。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-comm-011",
+    "question": {
+      "en-US": "What is the key advantage of combining EP (Expert Parallelism) with TP (Tensor Parallelism) for large MoE models?",
+      "zh-CN": "对于大型 MoE 模型，结合 EP（专家并行）和 TP（张量并行）的关键优势是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "TP handles experts while EP handles attention—they never overlap", "zh-CN": "TP 处理专家而 EP 处理注意力——它们从不重叠" } },
+      { "key": "B", "text": { "en-US": "EP distributes experts across nodes, TP splits large individual experts within a node, reducing both cross-node and intra-expert communication", "zh-CN": "EP 在节点间分配专家，TP 在节点内分割大的单个专家，减少跨节点和专家内通信" } },
+      { "key": "C", "text": { "en-US": "Combining them doubles the total number of GPUs available", "zh-CN": "结合它们可以使可用 GPU 总数翻倍" } },
+      { "key": "D", "text": { "en-US": "TP eliminates the need for All-to-All communication entirely", "zh-CN": "TP 完全消除了 All-to-All 通信的需要" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Hybrid EP+TP is used in practice: EP across nodes (experts assigned to different machines, requiring cross-node All-to-All) and TP within a node (large experts split across intra-node GPUs with fast NVLink AllReduce). This keeps the expensive cross-node communication at the EP level while leveraging fast intra-node bandwidth for TP.",
+      "zh-CN": "混合 EP+TP 在实践中使用：EP 跨节点（专家分配到不同机器，需要跨节点 All-to-All），TP 在节点内（大专家通过快速 NVLink AllReduce 在节点内 GPU 间分割）。这将昂贵的跨节点通信保持在 EP 层面，同时利用快速的节点内带宽进行 TP。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-comm-012",
+    "question": {
+      "en-US": "In MoE, what is 'expert collapse' and why is it problematic?",
+      "zh-CN": "在 MoE 中，什么是「专家崩溃「，为什么它是有问题的？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Expert weights becoming NaN, crashing the training process", "zh-CN": "专家权重变为 NaN，导致训练过程崩溃" } },
+      { "key": "B", "text": { "en-US": "The router learns to always select the same few experts, leaving most experts untrained and useless", "zh-CN": "路由器学会总是选择相同的少数专家，使大多数专家未训练且无用" } },
+      { "key": "C", "text": { "en-US": "Experts running out of GPU memory during large batch processing", "zh-CN": "专家在处理大批次时耗尽 GPU 内存" } },
+      { "key": "D", "text": { "en-US": "Physical GPU failure causing expert computation to halt", "zh-CN": "物理 GPU 故障导致专家计算停止" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Expert collapse is a self-reinforcing problem: the router sends most tokens to a few 'strong' experts → those experts get trained more → they become even stronger → the router favors them even more. Eventually, most experts receive no tokens and remain random/useless, defeating the purpose of MoE. Load-balancing losses are designed to prevent this.",
+      "zh-CN": "专家崩溃是一个自我强化的问题：路由器将大多数 Token 发送到少数「强「专家 → 这些专家得到更多训练 → 它们变得更强 → 路由器更偏好它们。最终，大多数专家收不到 Token，保持随机/无用状态，违背了 MoE 的初衷。负载均衡损失旨在防止此问题。"
+    },
+    "difficulty": "medium"
+  }
+]

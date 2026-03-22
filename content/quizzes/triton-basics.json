@@ -1,0 +1,132 @@
+[
+  {
+    "id": "triton-basics-001",
+    "question": { "en-US": "What decorator is used to define a Triton GPU kernel?", "zh-CN": "定义 Triton GPU 内核使用哪个装饰器？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "@triton.kernel", "zh-CN": "@triton.kernel" } },
+      { "key": "B", "text": { "en-US": "@triton.jit", "zh-CN": "@triton.jit" } },
+      { "key": "C", "text": { "en-US": "@triton.compile", "zh-CN": "@triton.compile" } },
+      { "key": "D", "text": { "en-US": "@triton.cuda", "zh-CN": "@triton.cuda" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "@triton.jit is the decorator that marks a Python function as a Triton kernel, which will be JIT-compiled to GPU machine code.", "zh-CN": "@triton.jit 是将 Python 函数标记为 Triton 内核的装饰器，该函数会被 JIT 编译为 GPU 机器代码。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-002",
+    "question": { "en-US": "What does `tl.program_id(0)` return?", "zh-CN": "`tl.program_id(0)` 返回什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The thread index within a warp", "zh-CN": "warp 内的线程索引" } },
+      { "key": "B", "text": { "en-US": "The block index along the first axis of the launch grid", "zh-CN": "启动网格第一个轴上的块索引" } },
+      { "key": "C", "text": { "en-US": "The total number of programs launched", "zh-CN": "启动的程序总数" } },
+      { "key": "D", "text": { "en-US": "The warp index within the SM", "zh-CN": "SM 内的 warp 索引" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.program_id(axis) returns the index of the current program instance along the given axis of the launch grid. It is analogous to blockIdx in CUDA.", "zh-CN": "tl.program_id(axis) 返回当前程序实例在启动网格给定轴上的索引，类似于 CUDA 中的 blockIdx。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-003",
+    "question": { "en-US": "What does `tl.arange(0, BLOCK_SIZE)` produce?", "zh-CN": "`tl.arange(0, BLOCK_SIZE)` 生成什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A Python list [0, 1, ..., BLOCK_SIZE-1]", "zh-CN": "一个 Python 列表 [0, 1, ..., BLOCK_SIZE-1]" } },
+      { "key": "B", "text": { "en-US": "A 1D tensor of consecutive integers [0, 1, ..., BLOCK_SIZE-1]", "zh-CN": "一个连续整数的一维张量 [0, 1, ..., BLOCK_SIZE-1]" } },
+      { "key": "C", "text": { "en-US": "A scalar value equal to BLOCK_SIZE", "zh-CN": "一个等于 BLOCK_SIZE 的标量值" } },
+      { "key": "D", "text": { "en-US": "A 2D block of shape (BLOCK_SIZE, BLOCK_SIZE)", "zh-CN": "一个形状为 (BLOCK_SIZE, BLOCK_SIZE) 的二维块" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.arange(start, end) creates a 1D tensor containing consecutive integers from start (inclusive) to end (exclusive), used for computing memory offsets within a block.", "zh-CN": "tl.arange(start, end) 创建一个包含从 start（含）到 end（不含）的连续整数的一维张量，用于计算块内的内存偏移量。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-004",
+    "question": { "en-US": "What does `tl.constexpr` mean when used as a kernel parameter type?", "zh-CN": "`tl.constexpr` 作为内核参数类型时表示什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The value is a runtime variable passed from the host", "zh-CN": "该值是从主机传递的运行时变量" } },
+      { "key": "B", "text": { "en-US": "The value must be a compile-time constant known at JIT compilation", "zh-CN": "该值必须是 JIT 编译时已知的编译时常量" } },
+      { "key": "C", "text": { "en-US": "The value is stored in constant memory on the GPU", "zh-CN": "该值存储在 GPU 的常量内存中" } },
+      { "key": "D", "text": { "en-US": "The value cannot be changed after the first call", "zh-CN": "该值在第一次调用后不能被修改" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "tl.constexpr marks a parameter as a compile-time constant. Triton will specialize (recompile) the kernel for each unique value of constexpr parameters. This is commonly used for BLOCK_SIZE.", "zh-CN": "tl.constexpr 将参数标记为编译时常量。Triton 会为 constexpr 参数的每个唯一值特化（重新编译）内核。常用于 BLOCK_SIZE。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-005",
+    "question": { "en-US": "How is a Triton kernel launched from host Python code?", "zh-CN": "如何从主机 Python 代码启动 Triton 内核？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "kernel.launch(grid, args)", "zh-CN": "kernel.launch(grid, args)" } },
+      { "key": "B", "text": { "en-US": "kernel[grid](args)", "zh-CN": "kernel[grid](args)" } },
+      { "key": "C", "text": { "en-US": "triton.launch(kernel, grid, args)", "zh-CN": "triton.launch(kernel, grid, args)" } },
+      { "key": "D", "text": { "en-US": "kernel<<<grid>>>(args)", "zh-CN": "kernel<<<grid>>>(args)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Triton kernels are launched using Python's indexing syntax: kernel[grid](arg1, arg2, ...). The grid is a tuple specifying the number of program instances per axis.", "zh-CN": "Triton 内核使用 Python 的索引语法启动：kernel[grid](arg1, arg2, ...)。grid 是一个元组，指定每个轴上的程序实例数量。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-006",
+    "question": { "en-US": "What is the role of the `grid` parameter when launching a Triton kernel?", "zh-CN": "启动 Triton 内核时 `grid` 参数的作用是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "It specifies the number of threads per block", "zh-CN": "它指定每个块的线程数" } },
+      { "key": "B", "text": { "en-US": "It specifies the total number of program instances (blocks) along each axis", "zh-CN": "它指定每个轴上的程序实例（块）总数" } },
+      { "key": "C", "text": { "en-US": "It defines the shape of shared memory", "zh-CN": "它定义共享内存的形状" } },
+      { "key": "D", "text": { "en-US": "It sets the number of warps per program", "zh-CN": "它设置每个程序的 warp 数量" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "The grid defines how many program instances are launched. For example, grid=(4, 8) launches 32 program instances in a 4x8 grid. Each instance gets a unique (program_id(0), program_id(1)).", "zh-CN": "grid 定义启动多少个程序实例。例如 grid=(4, 8) 在 4x8 的网格中启动 32 个程序实例。每个实例有唯一的 (program_id(0), program_id(1))。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-007",
+    "question": { "en-US": "What does `triton.cdiv(N, BLOCK)` compute?", "zh-CN": "`triton.cdiv(N, BLOCK)` 计算什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "N / BLOCK (floor division)", "zh-CN": "N / BLOCK（向下取整除法）" } },
+      { "key": "B", "text": { "en-US": "ceil(N / BLOCK) — ceiling division", "zh-CN": "ceil(N / BLOCK) — 向上取整除法" } },
+      { "key": "C", "text": { "en-US": "N % BLOCK (modulo)", "zh-CN": "N % BLOCK（取模）" } },
+      { "key": "D", "text": { "en-US": "N * BLOCK", "zh-CN": "N * BLOCK" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "triton.cdiv(a, b) computes ceiling division: ceil(a/b). This is commonly used to determine the grid size: grid = (triton.cdiv(N, BLOCK_SIZE),) to ensure all elements are covered.", "zh-CN": "triton.cdiv(a, b) 计算向上取整除法：ceil(a/b)。常用于确定网格大小：grid = (triton.cdiv(N, BLOCK_SIZE),)，以确保覆盖所有元素。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "triton-basics-008",
+    "question": { "en-US": "In Triton, what type of arguments can be passed directly to a kernel as scalars?", "zh-CN": "在 Triton 中，哪些类型的参数可以作为标量直接传递给内核？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Only int and float", "zh-CN": "仅 int 和 float" } },
+      { "key": "B", "text": { "en-US": "int, float, and bool", "zh-CN": "int、float 和 bool" } },
+      { "key": "C", "text": { "en-US": "Only tensors (pointers)", "zh-CN": "仅张量（指针）" } },
+      { "key": "D", "text": { "en-US": "Only constexpr values", "zh-CN": "仅 constexpr 值" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Triton kernels accept tensor pointers (from PyTorch tensors), scalar int/float/bool values, and constexpr compile-time constants as arguments.", "zh-CN": "Triton 内核接受张量指针（来自 PyTorch 张量）、标量 int/float/bool 值和 constexpr 编译时常量作为参数。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "triton-basics-009",
+    "question": { "en-US": "Why does Triton's `@triton.jit` require the kernel source code to be in a physical .py file?", "zh-CN": "为什么 Triton 的 `@triton.jit` 要求内核源代码在物理 .py 文件中？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Triton reads the source file to parse and compile the AST", "zh-CN": "Triton 读取源文件来解析和编译 AST" } },
+      { "key": "B", "text": { "en-US": "It is a Python limitation unrelated to Triton", "zh-CN": "这是与 Triton 无关的 Python 限制" } },
+      { "key": "C", "text": { "en-US": "The kernel must be pre-compiled by nvcc", "zh-CN": "内核必须由 nvcc 预编译" } },
+      { "key": "D", "text": { "en-US": "It doesn't — exec() works fine with @triton.jit", "zh-CN": "不需要 — exec() 可以和 @triton.jit 正常工作" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Triton's JIT compiler uses Python's inspect module to read the source code from the file. Functions defined via exec() or eval() don't have a retrievable source file, causing compilation failure.", "zh-CN": "Triton 的 JIT 编译器使用 Python 的 inspect 模块从文件中读取源代码。通过 exec() 或 eval() 定义的函数没有可检索的源文件，会导致编译失败。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "triton-basics-010",
+    "question": { "en-US": "What happens when a Triton kernel is called with a new set of constexpr values?", "zh-CN": "当使用新的 constexpr 值集合调用 Triton 内核时会发生什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "It raises an error because the kernel is already compiled", "zh-CN": "会报错因为内核已经编译过了" } },
+      { "key": "B", "text": { "en-US": "The kernel is recompiled (specialized) for the new values and cached", "zh-CN": "内核会为新值重新编译（特化）并缓存" } },
+      { "key": "C", "text": { "en-US": "The existing compiled code is reused with dynamic dispatch", "zh-CN": "复用已有编译代码并使用动态分派" } },
+      { "key": "D", "text": { "en-US": "Triton falls back to CPU execution", "zh-CN": "Triton 回退到 CPU 执行" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Triton JIT-compiles a specialized version of the kernel for each unique combination of constexpr arguments. The compiled code is cached to avoid recompilation on subsequent calls with the same values.", "zh-CN": "Triton 为每个唯一的 constexpr 参数组合 JIT 编译一个特化版本的内核。编译后的代码会被缓存，避免相同值的后续调用重复编译。" },
+    "difficulty": "medium"
+  }
+]

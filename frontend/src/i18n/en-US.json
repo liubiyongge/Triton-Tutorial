@@ -2,7 +2,8 @@
   "nav": {
     "home": "Home",
     "tutorials": "Tutorials",
-    "practice": "Practice"
+    "practice": "Practice",
+    "quiz": "Quiz"
   },
   "home": {
     "hero_title": "Learn Triton GPU Programming",
@@ -11,6 +12,7 @@
     "try_practice": "Try Practice",
     "tutorials_section": "Tutorial Chapters",
     "practice_section": "Practice Problems",
+    "quiz_section": "Knowledge Quiz",
     "view_all": "View All"
   },
   "tutorial": {
@@ -43,6 +45,30 @@
     "status_compiling": "Compiling kernel...",
     "gpu_busy": "GPU is busy, please wait...",
     "time_ms": "Time: {ms}ms"
+  },
+  "quiz": {
+    "title": "Knowledge Quiz",
+    "subtitle": "Test your knowledge of Triton, GPU architecture, and AI infrastructure",
+    "start": "Start Quiz",
+    "questions_count": "{count} questions",
+    "question_of": "Question {current} of {total}",
+    "answered": "{count} answered",
+    "select_answer": "Select an answer",
+    "next": "Next",
+    "prev": "Previous",
+    "submit": "Submit Quiz",
+    "score": "Your Score",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "explanation": "Explanation",
+    "your_answer": "Your answer",
+    "correct_answer": "Correct answer",
+    "retake": "Retake Quiz",
+    "back_to_list": "Back to Quizzes",
+    "not_answered": "Not answered",
+    "excellent": "Excellent!",
+    "good": "Good job!",
+    "keep_learning": "Keep learning!"
   },
   "common": {
     "loading": "Loading...",

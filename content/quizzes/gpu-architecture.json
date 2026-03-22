@@ -1,0 +1,132 @@
+[
+  {
+    "id": "gpu-arch-001",
+    "question": { "en-US": "How many threads are in a warp on NVIDIA GPUs?", "zh-CN": "NVIDIA GPU 上一个 warp 有多少个线程？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "16", "zh-CN": "16" } },
+      { "key": "B", "text": { "en-US": "32", "zh-CN": "32" } },
+      { "key": "C", "text": { "en-US": "64", "zh-CN": "64" } },
+      { "key": "D", "text": { "en-US": "128", "zh-CN": "128" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "A warp is the fundamental unit of execution on NVIDIA GPUs, consisting of exactly 32 threads that execute instructions in lockstep (SIMT model).", "zh-CN": "Warp 是 NVIDIA GPU 上的基本执行单元，由恰好 32 个线程组成，以锁步方式执行指令（SIMT 模型）。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "gpu-arch-002",
+    "question": { "en-US": "What is a Streaming Multiprocessor (SM)?", "zh-CN": "什么是流式多处理器（SM）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A unit that streams data from CPU to GPU memory", "zh-CN": "将数据从 CPU 流传输到 GPU 内存的单元" } },
+      { "key": "B", "text": { "en-US": "The basic processing unit of a GPU that executes thread blocks", "zh-CN": "GPU 的基本处理单元，执行线程块" } },
+      { "key": "C", "text": { "en-US": "A type of GPU memory cache", "zh-CN": "一种 GPU 内存缓存" } },
+      { "key": "D", "text": { "en-US": "The bus connecting GPU to system RAM", "zh-CN": "连接 GPU 到系统 RAM 的总线" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "An SM contains CUDA cores, tensor cores, warp schedulers, register files, and shared memory. Each SM can execute multiple thread blocks concurrently. A GPU has many SMs (e.g., A100 has 108 SMs).", "zh-CN": "SM 包含 CUDA 核心、张量核心、warp 调度器、寄存器文件和共享内存。每个 SM 可以并发执行多个线程块。一个 GPU 有多个 SM（如 A100 有 108 个 SM）。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "gpu-arch-003",
+    "question": { "en-US": "What is GPU shared memory?", "zh-CN": "GPU 共享内存是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Memory shared between the CPU and GPU", "zh-CN": "CPU 和 GPU 之间共享的内存" } },
+      { "key": "B", "text": { "en-US": "On-chip SRAM shared by all threads within a thread block, much faster than global memory", "zh-CN": "同一线程块内所有线程共享的片上 SRAM，比全局内存快得多" } },
+      { "key": "C", "text": { "en-US": "The total GPU VRAM visible to all blocks", "zh-CN": "所有块可见的 GPU 显存总量" } },
+      { "key": "D", "text": { "en-US": "Memory shared across multiple GPUs via NVLink", "zh-CN": "通过 NVLink 在多个 GPU 之间共享的内存" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Shared memory is a fast (low-latency) on-chip SRAM local to each SM. Threads within the same block can use it for inter-thread communication and data reuse. Typical size: 48-164 KB per SM.", "zh-CN": "共享内存是每个 SM 本地的快速（低延迟）片上 SRAM。同一块内的线程可以用它进行线程间通信和数据重用。典型大小：每个 SM 48-164 KB。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "gpu-arch-004",
+    "question": { "en-US": "What is GPU occupancy?", "zh-CN": "GPU 占用率是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The percentage of GPU memory that is in use", "zh-CN": "正在使用的 GPU 内存百分比" } },
+      { "key": "B", "text": { "en-US": "The ratio of active warps to the maximum number of warps an SM can support", "zh-CN": "活跃 warp 数与 SM 能支持的最大 warp 数的比率" } },
+      { "key": "C", "text": { "en-US": "The percentage of CUDA cores actively computing", "zh-CN": "活跃计算的 CUDA 核心百分比" } },
+      { "key": "D", "text": { "en-US": "The percentage of time the GPU is not idle", "zh-CN": "GPU 非空闲时间的百分比" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Occupancy = active warps / max warps per SM. Higher occupancy helps hide memory latency by allowing the scheduler to switch between warps. It's limited by register usage, shared memory usage, and block size.", "zh-CN": "占用率 = 活跃 warp 数 / 每 SM 最大 warp 数。更高的占用率通过允许调度器在 warp 之间切换来帮助隐藏内存延迟。受寄存器使用、共享内存使用和块大小限制。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "gpu-arch-005",
+    "question": { "en-US": "What are Tensor Cores used for?", "zh-CN": "张量核心用于什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Accelerating general-purpose scalar arithmetic", "zh-CN": "加速通用标量运算" } },
+      { "key": "B", "text": { "en-US": "Accelerating matrix multiply-accumulate (MMA) operations", "zh-CN": "加速矩阵乘法累加（MMA）运算" } },
+      { "key": "C", "text": { "en-US": "Managing thread scheduling within a warp", "zh-CN": "管理 warp 内的线程调度" } },
+      { "key": "D", "text": { "en-US": "Handling memory page table translations", "zh-CN": "处理内存页表转换" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Tensor Cores perform matrix multiply-accumulate (D = A × B + C) on small matrix tiles (e.g., 16×16) in a single operation. They provide massive throughput for deep learning workloads (GEMM, attention, convolutions).", "zh-CN": "张量核心在单个操作中对小矩阵块（如 16×16）执行矩阵乘法累加（D = A × B + C）。它们为深度学习工作负载（GEMM、注意力、卷积）提供巨大吞吐量。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "gpu-arch-006",
+    "question": { "en-US": "What is the typical latency order (fastest to slowest) for GPU memory hierarchy?", "zh-CN": "GPU 内存层次结构的典型延迟顺序（从快到慢）是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Global → L2 → L1/Shared → Registers", "zh-CN": "全局 → L2 → L1/共享 → 寄存器" } },
+      { "key": "B", "text": { "en-US": "Registers → L1/Shared → L2 → Global (HBM)", "zh-CN": "寄存器 → L1/共享 → L2 → 全局（HBM）" } },
+      { "key": "C", "text": { "en-US": "L1 → Registers → Global → L2", "zh-CN": "L1 → 寄存器 → 全局 → L2" } },
+      { "key": "D", "text": { "en-US": "All memory types have the same latency on GPU", "zh-CN": "GPU 上所有内存类型延迟相同" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Registers (~1 cycle) → L1/Shared Memory (~20-30 cycles) → L2 Cache (~200 cycles) → Global Memory/HBM (~400-600 cycles). This hierarchy is why data reuse and tiling are critical for GPU performance.", "zh-CN": "寄存器（~1 周期）→ L1/共享内存（~20-30 周期）→ L2 缓存（~200 周期）→ 全局内存/HBM（~400-600 周期）。这个层次结构是数据重用和分块对 GPU 性能至关重要的原因。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "gpu-arch-007",
+    "question": { "en-US": "What is HBM (High Bandwidth Memory)?", "zh-CN": "什么是 HBM（高带宽内存）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "On-chip cache memory within each SM", "zh-CN": "每个 SM 内的片上缓存内存" } },
+      { "key": "B", "text": { "en-US": "Stacked DRAM providing high bandwidth as the GPU's main memory (VRAM)", "zh-CN": "作为 GPU 主内存（显存）提供高带宽的堆叠 DRAM" } },
+      { "key": "C", "text": { "en-US": "A type of non-volatile storage on the GPU", "zh-CN": "GPU 上的一种非易失性存储" } },
+      { "key": "D", "text": { "en-US": "CPU-side memory accessible by the GPU via PCIe", "zh-CN": "GPU 通过 PCIe 访问的 CPU 端内存" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "HBM uses 3D-stacked DRAM dies connected via a silicon interposer, providing very high bandwidth (e.g., A100 has 2 TB/s, H100 has 3.35 TB/s). It serves as the GPU's global memory (VRAM).", "zh-CN": "HBM 使用通过硅中介层连接的 3D 堆叠 DRAM 芯片，提供非常高的带宽（如 A100 有 2 TB/s，H100 有 3.35 TB/s）。它作为 GPU 的全局内存（显存）。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "gpu-arch-008",
+    "question": { "en-US": "What is warp divergence?", "zh-CN": "什么是 warp 分歧？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "When threads in a warp access non-contiguous memory", "zh-CN": "当 warp 中的线程访问不连续的内存" } },
+      { "key": "B", "text": { "en-US": "When threads in a warp take different paths in a conditional branch", "zh-CN": "当 warp 中的线程在条件分支中走不同的路径" } },
+      { "key": "C", "text": { "en-US": "When warps are assigned to different SMs", "zh-CN": "当 warp 被分配到不同的 SM" } },
+      { "key": "D", "text": { "en-US": "When a warp exceeds its register allocation", "zh-CN": "当 warp 超出其寄存器分配" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Warp divergence occurs when threads in a warp take different branches of an if/else statement. Since all threads in a warp execute in lockstep, both paths must be executed serially, reducing performance.", "zh-CN": "当 warp 中的线程走 if/else 语句的不同分支时发生 warp 分歧。由于 warp 中所有线程以锁步方式执行，两条路径必须串行执行，降低性能。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "gpu-arch-009",
+    "question": { "en-US": "What is the arithmetic intensity of a kernel?", "zh-CN": "内核的算术强度是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The total number of floating-point operations", "zh-CN": "浮点运算总数" } },
+      { "key": "B", "text": { "en-US": "The ratio of floating-point operations to bytes transferred from memory", "zh-CN": "浮点运算数与从内存传输字节数的比率" } },
+      { "key": "C", "text": { "en-US": "The clock frequency of the GPU during execution", "zh-CN": "执行期间 GPU 的时钟频率" } },
+      { "key": "D", "text": { "en-US": "The number of threads actively computing", "zh-CN": "活跃计算的线程数" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Arithmetic intensity = FLOPs / Bytes. It determines whether a kernel is compute-bound (high AI) or memory-bound (low AI). The roofline model uses this to predict achievable performance.", "zh-CN": "算术强度 = FLOPs / 字节。它决定内核是计算密集型（高 AI）还是内存密集型（低 AI）。Roofline 模型使用它来预测可达到的性能。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "gpu-arch-010",
+    "question": { "en-US": "What is the roofline model used for?", "zh-CN": "Roofline 模型用于什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Predicting whether a kernel is memory-bound or compute-bound based on arithmetic intensity", "zh-CN": "基于算术强度预测内核是内存密集型还是计算密集型" } },
+      { "key": "B", "text": { "en-US": "Estimating the maximum GPU temperature under load", "zh-CN": "估算负载下 GPU 的最高温度" } },
+      { "key": "C", "text": { "en-US": "Calculating the optimal number of GPUs for a task", "zh-CN": "计算任务的最优 GPU 数量" } },
+      { "key": "D", "text": { "en-US": "Determining the maximum batch size for training", "zh-CN": "确定训练的最大批次大小" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "The roofline model plots achievable performance (FLOPS) against arithmetic intensity (FLOP/byte). A kernel's performance is bounded by either peak compute (flat roof) or memory bandwidth (sloped line), whichever is lower.", "zh-CN": "Roofline 模型绘制可达性能（FLOPS）与算术强度（FLOP/字节）的关系。内核性能受限于峰值计算（平屋顶）或内存带宽（斜线），取较低者。" },
+    "difficulty": "hard"
+  }
+]

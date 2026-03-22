@@ -1,0 +1,230 @@
+[
+  {
+    "id": "moe-arch-001",
+    "question": {
+      "en-US": "In a Mixture of Experts model, what does the router (gating network) do?",
+      "zh-CN": "在混合专家模型中，路由器（门控网络）的作用是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Trains each expert on different datasets", "zh-CN": "在不同数据集上训练每个专家" } },
+      { "key": "B", "text": { "en-US": "Computes a score per expert and selects Top-K experts for each token", "zh-CN": "为每个专家计算分数，并为每个 Token 选择 Top-K 个专家" } },
+      { "key": "C", "text": { "en-US": "Evenly distributes tokens to all experts in round-robin fashion", "zh-CN": "以轮询方式将 Token 均匀分配给所有专家" } },
+      { "key": "D", "text": { "en-US": "Dynamically creates new experts based on input difficulty", "zh-CN": "根据输入难度动态创建新专家" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The router is a linear layer that maps each token's hidden state to scores over all experts. It then selects the Top-K highest-scoring experts (e.g., Top-2) and computes normalized routing weights. Only the selected experts process the token.",
+      "zh-CN": "路由器是一个线性层，将每个 Token 的隐藏状态映射为所有专家的分数。然后选择得分最高的 Top-K 个专家（例如 Top-2），并计算归一化的路由权重。只有被选中的专家处理该 Token。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-arch-002",
+    "question": {
+      "en-US": "Why is Token Dropping forbidden during MoE inference but allowed during training?",
+      "zh-CN": "为什么 Token Dropping 在 MoE 推理中被禁止，但在训练中是允许的？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Inference uses more memory, so dropping is not feasible", "zh-CN": "推理使用更多内存，所以丢弃不可行" } },
+      { "key": "B", "text": { "en-US": "Training can tolerate noise from dropped tokens, but inference dropping causes garbled output visible to users", "zh-CN": "训练可以容忍丢弃 Token 的噪声，但推理中丢弃会导致用户可见的乱码输出" } },
+      { "key": "C", "text": { "en-US": "Token Dropping is actually allowed in both training and inference", "zh-CN": "Token Dropping 在训练和推理中实际上都是允许的" } },
+      { "key": "D", "text": { "en-US": "Dropped tokens cannot be backpropagated, so it only works in inference", "zh-CN": "丢弃的 Token 无法反向传播，所以只在推理中有效" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "In training (e.g., Switch Transformer), dropped tokens pass through the residual connection, adding noise that helps stability. In inference, dropping tokens means the model produces incomplete or corrupted output for those positions—users see garbled text, which is unacceptable for a serving system.",
+      "zh-CN": "在训练中（如 Switch Transformer），被丢弃的 Token 通过残差连接传递，产生的噪声有助于稳定训练。在推理中，丢弃 Token 意味着模型对那些位置产生不完整或损坏的输出——用户会看到乱码文本，这对服务系统来说是不可接受的。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-arch-003",
+    "question": {
+      "en-US": "What is the 'Expert Hotspot' problem in MoE models?",
+      "zh-CN": "MoE 模型中的「专家热点「问题是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Experts overheat the GPU due to high compute intensity", "zh-CN": "专家因高计算强度导致 GPU 过热" } },
+      { "key": "B", "text": { "en-US": "Certain experts are activated far more frequently than others, causing load imbalance", "zh-CN": "某些专家被激活的频率远高于其他专家，导致负载不均衡" } },
+      { "key": "C", "text": { "en-US": "Expert weights become too large after prolonged training", "zh-CN": "专家权重在长时间训练后变得过大" } },
+      { "key": "D", "text": { "en-US": "Multiple experts converge to learn the same representation", "zh-CN": "多个专家收敛到学习相同的表示" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Expert hotspot is analogous to hot key problems in databases. Some experts handle disproportionately more tokens, overloading the GPUs hosting them while leaving others idle. This creates tail latency issues where overall throughput is limited by the slowest (most loaded) expert.",
+      "zh-CN": "专家热点类似于数据库中的热键问题。某些专家处理不成比例的更多 Token，使托管它们的 GPU 过载，而其他 GPU 空闲。这造成尾延迟问题，整体吞吐量受最慢（负载最重）的专家限制。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-arch-004",
+    "question": {
+      "en-US": "How does expert replication solve the hotspot problem in distributed MoE inference?",
+      "zh-CN": "专家副本如何解决分布式 MoE 推理中的热点问题？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "By training backup copies of experts that activate on failure", "zh-CN": "通过训练在故障时激活的专家备份副本" } },
+      { "key": "B", "text": { "en-US": "By cloning hot experts across multiple GPUs to distribute their token load", "zh-CN": "通过将热点专家克隆到多个 GPU 上以分散其 Token 负载" } },
+      { "key": "C", "text": { "en-US": "By reducing the number of parameters in hot experts", "zh-CN": "通过减少热点专家的参数量" } },
+      { "key": "D", "text": { "en-US": "By merging hot experts into a single larger expert", "zh-CN": "通过将热点专家合并为单个更大的专家" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Expert replication is like read replicas in databases. If Expert 3 is overloaded, we place copies of Expert 3 on multiple GPUs. The router can then distribute tokens destined for Expert 3 across its replicas, reducing per-GPU load and All-to-All communication pressure.",
+      "zh-CN": "专家副本类似于数据库中的读副本。如果专家 3 过载，我们在多个 GPU 上放置专家 3 的副本。路由器可以将发往专家 3 的 Token 分布到其副本上，减少每个 GPU 的负载和 All-to-All 通信压力。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-arch-005",
+    "question": {
+      "en-US": "Why is Grouped GEMM preferred over padding for MoE expert computation?",
+      "zh-CN": "为什么 Grouped GEMM 比 Padding 更适合 MoE 专家计算？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Grouped GEMM uses less GPU memory for weight storage", "zh-CN": "Grouped GEMM 使用更少的 GPU 内存存储权重" } },
+      { "key": "B", "text": { "en-US": "Padding requires CPU preprocessing that is too slow", "zh-CN": "Padding 需要过慢的 CPU 预处理" } },
+      { "key": "C", "text": { "en-US": "Grouped GEMM handles variable-size matrices in a single kernel without wasting compute on padding zeros", "zh-CN": "Grouped GEMM 在单个内核中处理可变大小的矩阵，不会在填充零上浪费算力" } },
+      { "key": "D", "text": { "en-US": "Padding changes the mathematical result of the computation", "zh-CN": "Padding 会改变计算的数学结果" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "In MoE, experts receive vastly different token counts (e.g., 10 vs 500). Padding all to 500 wastes ~98% compute for the small expert. Grouped GEMM uses offset-based dispatch to execute multiple differently-sized matrix multiplications in one kernel, with thread blocks dynamically assigned to real work.",
+      "zh-CN": "在 MoE 中，专家收到的 Token 数量差异巨大（如 10 vs 500）。将所有专家 Pad 到 500 会对小专家浪费约 98% 的算力。Grouped GEMM 使用基于偏移量的调度，在一个内核中执行多个不同大小的矩阵乘法，线程块被动态分配到实际工作上。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-arch-006",
+    "question": {
+      "en-US": "In a Triton implementation of Grouped GEMM for MoE, how are thread blocks assigned to experts?",
+      "zh-CN": "在 MoE 的 Triton Grouped GEMM 实现中，线程块是如何分配给专家的？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Each expert gets a fixed number of thread blocks regardless of token count", "zh-CN": "无论 Token 数量如何，每个专家分配固定数量的线程块" } },
+      { "key": "B", "text": { "en-US": "A cumulative offset array maps program IDs to experts dynamically based on actual token counts", "zh-CN": "累积偏移量数组根据实际 Token 数量将 program ID 动态映射到专家" } },
+      { "key": "C", "text": { "en-US": "The Triton compiler automatically distributes blocks evenly across experts", "zh-CN": "Triton 编译器自动将块均匀分配到各专家" } },
+      { "key": "D", "text": { "en-US": "Blocks are assigned based on expert weight matrix size, not token count", "zh-CN": "块根据专家权重矩阵大小分配，而非 Token 数量" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The implementation maintains a cumulative offset array (e.g., [0, 10, 510, 513]) indicating where each expert's tokens start. Each program_id is mapped to an expert by searching this offset array, then computes its local tile position. This ensures blocks are proportionally allocated—experts with more tokens get more blocks.",
+      "zh-CN": "实现维护一个累积偏移量数组（如 [0, 10, 510, 513]），指示每个专家的 Token 起始位置。每个 program_id 通过搜索此偏移量数组映射到一个专家，然后计算其本地 tile 位置。这确保块按比例分配——Token 更多的专家获得更多的块。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-arch-007",
+    "question": {
+      "en-US": "What happens to Warp efficiency when MoE assigns very few tokens to an expert?",
+      "zh-CN": "当 MoE 只给某个专家分配很少的 Token 时，Warp 效率会怎样？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Warp efficiency is unaffected because Triton handles this automatically", "zh-CN": "Warp 效率不受影响，因为 Triton 自动处理" } },
+      { "key": "B", "text": { "en-US": "Many threads in the warp are idle (thread divergence), leading to poor SM utilization", "zh-CN": "Warp 中许多线程空闲（线程发散），导致 SM 利用率低下" } },
+      { "key": "C", "text": { "en-US": "The warp automatically splits into smaller sub-warps", "zh-CN": "Warp 自动拆分为更小的子 warp" } },
+      { "key": "D", "text": { "en-US": "Warp efficiency improves because less data means less contention", "zh-CN": "Warp 效率提高，因为更少的数据意味着更少的竞争" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "A warp contains 32 threads executing in lockstep. If an expert only has 3 tokens but the BLOCK_M tile size is 32, then 29 threads per warp compute on invalid/padded data. This wasted compute (thread divergence) is the fundamental reason dynamic shapes hurt GPU efficiency.",
+      "zh-CN": "一个 Warp 包含 32 个锁步执行的线程。如果一个专家只有 3 个 Token，但 BLOCK_M 的 tile 大小是 32，那么每个 Warp 中有 29 个线程在无效/填充数据上计算。这种浪费的计算（线程发散）是动态 Shape 损害 GPU 效率的根本原因。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-arch-008",
+    "question": {
+      "en-US": "In DeepSeek-V3's MoE architecture (256 experts, Top-8), what percentage of expert parameters are activated per token?",
+      "zh-CN": "在 DeepSeek-V3 的 MoE 架构（256 个专家，Top-8）中，每个 Token 激活多少百分比的专家参数？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "100% — all experts are activated", "zh-CN": "100%——所有专家都被激活" } },
+      { "key": "B", "text": { "en-US": "About 50%", "zh-CN": "大约 50%" } },
+      { "key": "C", "text": { "en-US": "About 3.1% (8/256)", "zh-CN": "大约 3.1% (8/256)" } },
+      { "key": "D", "text": { "en-US": "About 12.5% (8/64)", "zh-CN": "大约 12.5% (8/64)" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "With 256 experts and Top-8 routing, each token activates 8/256 = 3.125% of expert parameters. This extreme sparsity is what allows MoE to have trillion-scale total parameters while only computing with a small fraction per token. However, it also means 96.9% of expert weights sit idle in HBM per step.",
+      "zh-CN": "256 个专家和 Top-8 路由意味着每个 Token 激活 8/256 = 3.125% 的专家参数。这种极端稀疏性使 MoE 能够拥有万亿级总参数，同时每个 Token 只用其中一小部分计算。然而，这也意味着每步 96.9% 的专家权重在 HBM 中空闲。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-arch-009",
+    "question": {
+      "en-US": "Why can two identical prompts produce different expert activation paths in MoE inference?",
+      "zh-CN": "为什么两个相同的提示在 MoE 推理中可能产生不同的专家激活路径？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "MoE models use random number generators in every forward pass", "zh-CN": "MoE 模型在每次前向传播中使用随机数生成器" } },
+      { "key": "B", "text": { "en-US": "Load-balancing bias adjustments and FP16 numerical precision can shift borderline routing decisions", "zh-CN": "负载均衡偏置调整和 FP16 数值精度可能翻转边界路由决策" } },
+      { "key": "C", "text": { "en-US": "Expert weights are randomly initialized before each inference request", "zh-CN": "专家权重在每次推理请求前随机初始化" } },
+      { "key": "D", "text": { "en-US": "The attention mechanism randomly masks different positions each time", "zh-CN": "注意力机制每次随机遮蔽不同的位置" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "In inference, load-balancing mechanisms may dynamically inject bias to steer tokens away from overloaded GPUs. Additionally, FP16/BF16 rounding means two nearly-equal expert scores might resolve differently depending on GPU state. These factors make routing non-deterministic even for identical inputs.",
+      "zh-CN": "在推理中，负载均衡机制可能动态注入偏置，将 Token 从过载的 GPU 引导开。此外，FP16/BF16 的四舍五入意味着两个几乎相等的专家分数可能因 GPU 状态不同而有不同的解析结果。这些因素使得即使输入相同，路由也是不确定的。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-arch-010",
+    "question": {
+      "en-US": "Which MoE routing strategy activates only a single expert per token?",
+      "zh-CN": "哪种 MoE 路由策略每个 Token 只激活单个专家？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Mixtral 8x7B (Top-2)", "zh-CN": "Mixtral 8x7B (Top-2)" } },
+      { "key": "B", "text": { "en-US": "Switch Transformer (Top-1)", "zh-CN": "Switch Transformer (Top-1)" } },
+      { "key": "C", "text": { "en-US": "DeepSeek-V3 (Top-8)", "zh-CN": "DeepSeek-V3 (Top-8)" } },
+      { "key": "D", "text": { "en-US": "All MoE models use Top-2 by default", "zh-CN": "所有 MoE 模型默认使用 Top-2" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Switch Transformer uses Top-1 routing, sending each token to exactly one expert. This maximizes sparsity (minimum compute per token) but can be less robust. Mixtral uses Top-2, and DeepSeek-V3 uses Top-8 out of 256 fine-grained experts for better coverage.",
+      "zh-CN": "Switch Transformer 使用 Top-1 路由，将每个 Token 发送到恰好一个专家。这最大化了稀疏性（每个 Token 最小计算量），但鲁棒性可能较低。Mixtral 使用 Top-2，而 DeepSeek-V3 从 256 个细粒度专家中使用 Top-8 以获得更好的覆盖。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-arch-011",
+    "question": {
+      "en-US": "What is the 'capacity factor' in MoE routing?",
+      "zh-CN": "MoE 路由中的「容量因子「是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "The maximum GPU memory an expert can use", "zh-CN": "专家可以使用的最大 GPU 内存" } },
+      { "key": "B", "text": { "en-US": "A multiplier that sets the maximum number of tokens an expert can process per batch", "zh-CN": "一个乘数，设定每个批次中专家可处理的最大 Token 数量" } },
+      { "key": "C", "text": { "en-US": "The ratio of active parameters to total parameters", "zh-CN": "活跃参数与总参数的比率" } },
+      { "key": "D", "text": { "en-US": "The number of GPUs required to host all experts", "zh-CN": "托管所有专家所需的 GPU 数量" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The capacity factor (CF) determines the buffer size for each expert: buffer_size = CF × (total_tokens / num_experts). CF=1.0 means each expert can handle its fair share. CF=1.25 allows 25% overflow. Tokens exceeding the capacity are dropped (in training) or queued (in inference).",
+      "zh-CN": "容量因子（CF）决定每个专家的缓冲区大小：buffer_size = CF × (total_tokens / num_experts)。CF=1.0 表示每个专家可以处理其公平份额。CF=1.25 允许 25% 的溢出。超出容量的 Token 在训练中被丢弃，在推理中被排队。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-arch-012",
+    "question": {
+      "en-US": "What is the auxiliary load-balancing loss used during MoE training?",
+      "zh-CN": "MoE 训练中使用的辅助负载均衡损失是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "A loss that penalizes experts with low accuracy on their assigned tokens", "zh-CN": "惩罚对分配 Token 准确率低的专家的损失" } },
+      { "key": "B", "text": { "en-US": "A loss that encourages the router to distribute tokens evenly across all experts", "zh-CN": "鼓励路由器将 Token 均匀分配到所有专家的损失" } },
+      { "key": "C", "text": { "en-US": "A loss that minimizes the total number of active experts", "zh-CN": "最小化活跃专家总数的损失" } },
+      { "key": "D", "text": { "en-US": "A loss applied only during inference to maintain serving SLA", "zh-CN": "仅在推理期间应用以维持服务 SLA 的损失" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The auxiliary loss (also called load-balancing loss) adds a penalty proportional to the variance of token assignments across experts. It encourages the router to spread tokens uniformly, preventing expert collapse (where most tokens go to a few experts). The coefficient is typically small (e.g., 0.01) to not dominate the main task loss.",
+      "zh-CN": "辅助损失（也称负载均衡损失）添加与专家间 Token 分配方差成比例的惩罚。它鼓励路由器均匀分散 Token，防止专家崩溃（大多数 Token 流向少数专家）。系数通常很小（如 0.01），以不压过主任务损失。"
+    },
+    "difficulty": "hard"
+  }
+]

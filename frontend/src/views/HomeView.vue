@@ -75,24 +75,47 @@
         </router-link>
       </div>
     </section>
+    <section class="section">
+      <div class="section-header">
+        <h2>{{ $t('home.quiz_section') }}</h2>
+        <router-link to="/quiz" class="view-all">{{ $t('home.view_all') }} &rarr;</router-link>
+      </div>
+      <div class="card-grid">
+        <router-link
+          v-for="c in categories"
+          :key="c.slug"
+          :to="`/quiz/${c.slug}`"
+          class="card"
+        >
+          <div class="card-order">{{ c.icon }}</div>
+          <h3 class="card-title">{{ c.title }}</h3>
+          <p class="card-summary">{{ c.description }}</p>
+          <div class="card-tags">
+            <span class="tag">{{ $t('quiz.questions_count', { count: c.question_count }) }}</span>
+          </div>
+        </router-link>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useLocaleStore } from '@/stores/locale'
-import { getTutorials, getProblems } from '@/api'
-import type { TutorialMeta, ProblemMeta } from '@/types'
+import { getTutorials, getProblems, getQuizCategories } from '@/api'
+import type { TutorialMeta, ProblemMeta, QuizCategoryMeta } from '@/types'
 
 const localeStore = useLocaleStore()
 const tutorials = ref<TutorialMeta[]>([])
 const problems = ref<ProblemMeta[]>([])
+const categories = ref<QuizCategoryMeta[]>([])
 
 async function loadData() {
   const lang = localeStore.currentLocale
-  const [t, p] = await Promise.all([getTutorials(lang), getProblems(lang)])
+  const [t, p, c] = await Promise.all([getTutorials(lang), getProblems(lang), getQuizCategories(lang)])
   tutorials.value = t.slice(0, 6)
   problems.value = p.slice(0, 6)
+  categories.value = c.slice(0, 6)
 }
 
 onMounted(loadData)

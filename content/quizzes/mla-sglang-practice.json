@@ -1,0 +1,158 @@
+[
+  {
+    "id": "mla-sg-01",
+    "question": { "en-US": "In SGLang's fused MLA kernel, what is the primary benefit of combining compression, reconstruction, and RoPE into a single Triton kernel?", "zh-CN": "在 SGLang 的融合 MLA 内核中，将压缩、重构和 RoPE 合并到单个 Triton 内核的主要好处是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Reduces memory bandwidth by avoiding intermediate writes to HBM", "zh-CN": "通过避免中间结果写入 HBM 来减少内存带宽" } },
+      { "key": "B", "text": { "en-US": "Simplifies the code structure for easier maintenance", "zh-CN": "简化代码结构便于维护" } },
+      { "key": "C", "text": { "en-US": "Enables dynamic batch size adjustment", "zh-CN": "实现动态批次大小调整" } },
+      { "key": "D", "text": { "en-US": "Allows mixing FP16 and FP8 precision in the same layer", "zh-CN": "允许在同一层混合 FP16 和 FP8 精度" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "The fused kernel avoids writing intermediate results (latent vectors, reconstructed QKV) to HBM, instead keeping them in registers/SRAM. This reduces memory traffic by ~3x and improves latency by 20-30%. This is a classic kernel fusion optimization.", "zh-CN": "融合内核避免将中间结果（潜在向量、重构的 QKV）写入 HBM，而是将它们保留在寄存器/SRAM 中。这减少了约 3 倍的内存流量，延迟降低 20-30%。这是典型的内核融合优化。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "mla-sg-02",
+    "question": { "en-US": "When integrating MLA with PagedAttention in SGLang, how does the page table structure change compared to standard MHA?", "zh-CN": "在 SGLang 中将 MLA 与 PagedAttention 集成时，与标准 MHA 相比页表结构如何变化？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Each page stores compressed latent vectors (H/r) instead of full KV (2×H)", "zh-CN": "每个页面存储压缩潜在向量 (H/r) 而非完整 KV(2×H)" } },
+      { "key": "B", "text": { "en-US": "Pages are organized in a hierarchical tree structure", "zh-CN": "页面按层级树结构组织" } },
+      { "key": "C", "text": { "en-US": "Each page stores only keys without values", "zh-CN": "每个页面只存储键不存储值" } },
+      { "key": "D", "text": { "en-US": "Pages use variable sizes based on sequence length", "zh-CN": "页面根据序列长度使用可变大小" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "MLA stores compressed latent vectors (H/r dimensions) instead of full K and V (2×H dimensions). For r=4, this means each page holds 4× more tokens. The page table structure remains the same, but memory efficiency improves 4x.", "zh-CN": "MLA 存储压缩潜在向量（H/r 维）而非完整 K 和 V（2×H 维）。当 r=4 时，每个页面可容纳 4 倍 token。页面表结构保持不变，但内存效率提升 4 倍。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "mla-sg-03",
+    "question": { "en-US": "In multi-token speculative decoding with MLA, what is the typical speedup range compared to single-token decoding?", "zh-CN": "使用 MLA 的多 token 推测解码与单 token 解码相比，典型的加速范围是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "2-3× speedup with 70-85% acceptance rate", "zh-CN": "2-3 倍加速，接受率 70-85%" } },
+      { "key": "B", "text": { "en-US": "1.1-1.3× speedup with 95% acceptance rate", "zh-CN": "1.1-1.3 倍加速，接受率 95%" } },
+      { "key": "C", "text": { "en-US": "5-10× speedup with 50-60% acceptance rate", "zh-CN": "5-10 倍加速，接受率 50-60%" } },
+      { "key": "D", "text": { "en-US": "No speedup, only latency improvement", "zh-CN": "无加速，仅延迟改善" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Multi-token speculative decoding with MLA typically achieves 2-3× throughput improvement. The draft model predicts 2-4 tokens in parallel, with 70-85% acceptance rate. MLA's efficient cache enables longer draft sequences.", "zh-CN": "MLA 多 token 推测解码通常实现 2-3 倍吞吐提升。草稿模型并行预测 2-4 个 token，接受率 70-85%。MLA 的高效缓存支持更长的草稿序列。" },
+    "difficulty": "advanced"
+  },
+  {
+    "id": "mla-sg-04",
+    "question": { "en-US": "For deploying DeepSeek-V2 with MLA in SGLang, which configuration parameter controls the latent compression ratio?", "zh-CN": "在 SGLang 中部署带 MLA 的 DeepSeek-V2 时，哪个配置参数控制潜在压缩率？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "mla_latent_dim", "zh-CN": "mla_latent_dim" } },
+      { "key": "B", "text": { "en-US": "compression_ratio", "zh-CN": "compression_ratio" } },
+      { "key": "C", "text": { "en-US": "kv_cache_factor", "zh-CN": "kv_cache_factor" } },
+      { "key": "D", "text": { "en-US": "hidden_reduction", "zh-CN": "hidden_reduction" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "In SGLang's DeepSeek config, mla_latent_dim specifies the compressed latent dimension. For example, if hidden_size=5120 and mla_latent_dim=1280, the compression ratio r=4. This directly controls KV cache memory usage.", "zh-CN": "在 SGLang 的 DeepSeek 配置中，mla_latent_dim 指定压缩潜在维度。例如，hidden_size=5120 且 mla_latent_dim=1280 时，压缩率 r=4。这直接控制 KV 缓存内存使用。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "mla-sg-05",
+    "question": { "en-US": "What is the purpose of the 'combine' kernel in SGLang's MLA implementation?", "zh-CN": "SGLang MLA 实现中 'combine' 内核的目的是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Aggregates attention outputs from multiple tokens after PagedAttention lookup", "zh-CN": "在 PagedAttention 查找后聚合多个 token 的注意力输出" } },
+      { "key": "B", "text": { "en-US": "Combines multiple attention heads into a single output", "zh-CN": "将多个注意力头合并为单个输出" } },
+      { "key": "C", "text": { "en-US": "Merges KV cache from different layers", "zh-CN": "合并不同层的 KV 缓存" } },
+      { "key": "D", "text": { "en-US": "Fuses MLP and attention operations", "zh-CN": "融合 MLP 和注意力操作" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "The combine kernel reconstructs Q from latent, performs PagedAttention lookup for K/V, computes attention scores, and aggregates results. It's the second half of the dispatch-combine pattern, handling the attention computation after initial compression.", "zh-CN": "combine 内核从潜在向量重构 Q，执行 PagedAttention 查找 K/V，计算注意力分数，并聚合结果。它是 dispatch-combine 模式的后半部分，处理初始压缩后的注意力计算。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "mla-sg-06",
+    "question": { "en-US": "When debugging MLA kernel performance in SGLang, which metric is most critical to monitor?", "zh-CN": "在 SGLang 中调试 MLA 内核性能时，哪个指标最关键？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Memory bandwidth utilization (aim for >80% of H100's 3.35 TB/s)", "zh-CN": "内存带宽利用率（目标>H100 3.35 TB/s 的 80%）" } },
+      { "key": "B", "text": { "en-US": "Number of kernel launches per second", "zh-CN": "每秒内核启动次数" } },
+      { "key": "C", "text": { "en-US": "GPU temperature and power consumption", "zh-CN": "GPU 温度和功耗" } },
+      { "key": "D", "text": { "en-US": "CPU-GPU data transfer rate", "zh-CN": "CPU-GPU 数据传输率" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "MLA kernels are memory-bound, so memory bandwidth utilization is the key metric. Use Nsight Compute to measure achieved bandwidth. Well-optimized MLA kernels should achieve >80% of theoretical bandwidth (2.7+ TB/s on H100).", "zh-CN": "MLA 内核是内存受限的，因此内存带宽利用率是关键指标。使用 Nsight Compute 测量实际带宽。优化良好的 MLA 内核应达到理论带宽的>80%（H100 上 2.7+ TB/s）。" },
+    "difficulty": "advanced"
+  },
+  {
+    "id": "mla-sg-07",
+    "question": { "en-US": "In SGLang's MLA implementation, how is decoupled RoPE applied?", "zh-CN": "在 SGLang 的 MLA 实现中，如何应用解耦 RoPE？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "RoPE is applied to reconstructed Q and K after latent decompression", "zh-CN": "RoPE 应用于潜在向量解压后重构的 Q 和 K" } },
+      { "key": "B", "text": { "en-US": "RoPE is applied to the latent vector before compression", "zh-CN": "RoPE 应用于压缩前的潜在向量" } },
+      { "key": "C", "text": { "en-US": "RoPE is skipped entirely for MLA", "zh-CN": "MLA 完全跳过 RoPE" } },
+      { "key": "D", "text": { "en-US": "RoPE is fused into the PagedAttention kernel", "zh-CN": "RoPE 融合到 PagedAttention 内核中" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Decoupled RoPE is applied to Q and K after they're reconstructed from the latent vector. This allows the latent cache to remain position-independent. The RoPE operation is typically fused into the combine kernel for efficiency.", "zh-CN": "解耦 RoPE 应用于从潜在向量重构后的 Q 和 K。这使得潜在缓存保持位置无关。RoPE 操作通常融合到 combine 内核中以提高效率。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "mla-sg-08",
+    "question": { "en-US": "What is the primary challenge when implementing batched MLA inference in SGLang?", "zh-CN": "在 SGLang 中实现批次 MLA 推理时的主要挑战是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Managing variable-length sequences with different page allocations", "zh-CN": "管理具有不同页面分配的可变长度序列" } },
+      { "key": "B", "text": { "en-US": "Synchronizing multiple GPU devices", "zh-CN": "同步多个 GPU 设备" } },
+      { "key": "C", "text": { "en-US": "Handling FP8 quantization overflow", "zh-CN": "处理 FP8 量化溢出" } },
+      { "key": "D", "text": { "en-US": "Balancing expert loads in MoE layers", "zh-CN": "平衡 MoE 层中的专家负载" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Batched inference requires managing sequences of different lengths, each with their own page table entries. SGLang uses a RadixCache to efficiently share common prefixes. The challenge is minimizing page fragmentation while maximizing cache reuse.", "zh-CN": "批次推理需要管理不同长度的序列，每个序列都有自己的页表条目。SGLang 使用 RadixCache 高效共享公共前缀。挑战是最小化页面碎片同时最大化缓存重用。" },
+    "difficulty": "advanced"
+  },
+  {
+    "id": "mla-sg-09",
+    "question": { "en-US": "For DeepSeek-V3 deployment in SGLang, what is the recommended batch size for maximizing throughput with MLA?", "zh-CN": "在 SGLang 中部署 DeepSeek-V3 时，使用 MLA 最大化吞吐的推荐批次大小是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Dynamic batch size up to 256-512 sequences, depending on sequence length", "zh-CN": "动态批次大小最多 256-512 序列，取决于序列长度" } },
+      { "key": "B", "text": { "en-US": "Fixed batch size of 32 sequences", "zh-CN": "固定批次大小 32 序列" } },
+      { "key": "C", "text": { "en-US": "Batch size of 1 for lowest latency", "zh-CN": "批次大小 1 获得最低延迟" } },
+      { "key": "D", "text": { "en-US": "Batch size of 1024+ for maximum GPU utilization", "zh-CN": "批次大小 1024+ 获得最大 GPU 利用率" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "SGLang uses dynamic batching with a max of 256-512 sequences. The optimal batch size depends on sequence length: shorter sequences allow larger batches. MLA's 4x cache efficiency enables larger batches than standard MHA.", "zh-CN": "SGLang 使用动态批处理，最大 256-512 序列。最佳批次大小取决于序列长度：较短序列允许较大批次。MLA 的 4 倍缓存效率支持比标准 MHA 更大的批次。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "mla-sg-10",
+    "question": { "en-US": "In SGLang's MLA kernel, what is the purpose of the 'dispatch' phase?", "zh-CN": "在 SGLang 的 MLA 内核中，'dispatch' 阶段的目的是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Compresses hidden states to latent vectors and stores to paged cache", "zh-CN": "将隐藏状态压缩为潜在向量并存储到分页缓存" } },
+      { "key": "B", "text": { "en-US": "Distributes work across multiple GPU cores", "zh-CN": "跨多个 GPU 核心分配工作" } },
+      { "key": "C", "text": { "en-US": "Dispatches requests to different expert routers", "zh-CN": "将请求分发到不同的专家路由器" } },
+      { "key": "D", "text": { "en-US": "Splits batched requests into individual sequences", "zh-CN": "将批次请求拆分为单个序列" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "The dispatch phase handles compression: hidden_states → latent = hidden_states @ W_latent. It then stores the compressed latent to the paged cache. This is the first half of the two-phase MLA implementation.", "zh-CN": "dispatch 阶段处理压缩：hidden_states → latent = hidden_states @ W_latent。然后将压缩潜在存储到分页缓存。这是两阶段 MLA 实现的前半部分。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "mla-sg-11",
+    "question": { "en-US": "When profiling MLA performance, what does a low 'arithmetic intensity' indicate?", "zh-CN": "分析 MLA 性能时，低 '算术强度' 表示什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "The kernel is memory-bound and would benefit from more fusion", "zh-CN": "内核是内存受限的，将从更多融合中受益" } },
+      { "key": "B", "text": { "en-US": "The kernel is compute-bound and needs parallelization", "zh-CN": "内核是计算受限的，需要并行化" } },
+      { "key": "C", "text": { "en-US": "The kernel has too many branches", "zh-CN": "内核有太多分支" } },
+      { "key": "D", "text": { "en-US": "The kernel uses incorrect data types", "zh-CN": "内核使用了错误的数据类型" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Low arithmetic intensity (FLOPs/bytes < 10 for H100) indicates memory-bound behavior. MLA kernels typically have AI ~5-8. Optimization strategies include kernel fusion, reducing intermediate memory writes, and increasing register usage.", "zh-CN": "低算术强度（FLOPs/bytes < 10 对于 H100）表示内存受限行为。MLA 内核通常 AI ~5-8。优化策略包括内核融合、减少中间内存写入、增加寄存器使用。" },
+    "difficulty": "advanced"
+  },
+  {
+    "id": "mla-sg-12",
+    "question": { "en-US": "What is the main advantage of using MLA over standard MHA in production LLM serving?", "zh-CN": "在生产级 LLM 服务中，使用 MLA 而非标准 MHA 的主要优势是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "4x KV cache reduction enables 2-3× larger batch sizes or sequence lengths", "zh-CN": "4 倍 KV 缓存减少支持 2-3 倍批次大小或序列长度" } },
+      { "key": "B", "text": { "en-US": "MLA eliminates the need for PagedAttention", "zh-CN": "MLA 消除了对 PagedAttention 的需求" } },
+      { "key": "C", "text": { "en-US": "MLA reduces computational complexity from O(S²) to O(S)", "zh-CN": "MLA 将计算复杂度从 O(S²) 降低到 O(S)" } },
+      { "key": "D", "text": { "en-US": "MLA enables training on smaller GPUs", "zh-CN": "MLA 支持在更小的 GPU 上训练" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "MLA's 4x KV cache reduction is the key production benefit. This enables either 2-3× larger batch sizes (higher throughput) or 2-3× longer sequence lengths (better context). SGLang leverages this for improved serving efficiency.", "zh-CN": "MLA 的 4 倍 KV 缓存减少是关键生产优势。这支持 2-3 倍批次大小（更高吞吐）或 2-3 倍序列长度（更好上下文）。SGLang 利用此提高服务效率。" },
+    "difficulty": "beginner"
+  }
+]

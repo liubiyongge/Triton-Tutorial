@@ -27,6 +27,16 @@ const router = createRouter({
       path: '/practice/:slug',
       name: 'practice',
       component: () => import('@/views/PracticeView.vue')
+    },
+    {
+      path: '/quiz',
+      name: 'quiz-list',
+      component: () => import('@/views/QuizListView.vue')
+    },
+    {
+      path: '/quiz/:slug',
+      name: 'quiz',
+      component: () => import('@/views/QuizView.vue')
     }
   ]
 })

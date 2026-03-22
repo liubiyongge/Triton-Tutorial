@@ -1,0 +1,132 @@
+[
+  {
+    "id": "mem-opt-001",
+    "question": { "en-US": "What is gradient checkpointing (activation recomputation)?", "zh-CN": "什么是梯度检查点（激活重计算）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Saving model checkpoints to disk during training", "zh-CN": "训练期间将模型检查点保存到磁盘" } },
+      { "key": "B", "text": { "en-US": "Discarding intermediate activations during forward pass and recomputing them during backward", "zh-CN": "在前向传播时丢弃中间激活值，在反向传播时重新计算" } },
+      { "key": "C", "text": { "en-US": "Checking gradients for numerical errors", "zh-CN": "检查梯度的数值错误" } },
+      { "key": "D", "text": { "en-US": "Storing gradients in checkpoints for resuming training", "zh-CN": "将梯度存储在检查点中用于恢复训练" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Gradient checkpointing trades compute for memory: instead of storing all activations for backward pass, it only keeps activations at checkpoint boundaries and recomputes the rest. This reduces memory from O(N) layers to O(sqrt(N)) with ~33% more compute.", "zh-CN": "梯度检查点以计算换内存：不存储所有用于反向传播的激活值，只在检查点边界保留激活值并重新计算其余部分。这将内存从 O(N) 层减少到 O(sqrt(N))，计算量增加约 33%。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "mem-opt-002",
+    "question": { "en-US": "What is mixed precision training?", "zh-CN": "什么是混合精度训练？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Training with different learning rates for different layers", "zh-CN": "对不同层使用不同学习率训练" } },
+      { "key": "B", "text": { "en-US": "Using FP16/BF16 for most computations while keeping a FP32 master copy of weights for updates", "zh-CN": "大部分计算使用 FP16/BF16，同时保留 FP32 权重主副本用于更新" } },
+      { "key": "C", "text": { "en-US": "Mixing INT8 and FP32 operations", "zh-CN": "混合 INT8 和 FP32 操作" } },
+      { "key": "D", "text": { "en-US": "Using different precision for training and inference", "zh-CN": "训练和推理使用不同精度" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Mixed precision training: forward/backward in FP16/BF16 (2x memory reduction, faster on tensor cores), but maintains FP32 master weights for optimizer updates to preserve numerical stability. Uses loss scaling to prevent gradient underflow in FP16.", "zh-CN": "混合精度训练：前向/反向传播使用 FP16/BF16（内存减少 2 倍，张量核心上更快），但维护 FP32 主权重用于优化器更新以保持数值稳定性。使用损失缩放防止 FP16 中的梯度下溢。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "mem-opt-003",
+    "question": { "en-US": "What is the advantage of BF16 over FP16?", "zh-CN": "BF16 相比 FP16 的优势是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "BF16 has higher precision (more mantissa bits)", "zh-CN": "BF16 有更高精度（更多尾数位）" } },
+      { "key": "B", "text": { "en-US": "BF16 has the same dynamic range as FP32 (8 exponent bits), making loss scaling unnecessary", "zh-CN": "BF16 与 FP32 有相同的动态范围（8 个指数位），使损失缩放不再必要" } },
+      { "key": "C", "text": { "en-US": "BF16 uses less memory than FP16", "zh-CN": "BF16 使用比 FP16 更少的内存" } },
+      { "key": "D", "text": { "en-US": "BF16 is supported on all GPUs while FP16 is not", "zh-CN": "BF16 在所有 GPU 上都支持而 FP16 不是" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "BF16 (bfloat16): 1 sign + 8 exponent + 7 mantissa bits. FP16: 1 sign + 5 exponent + 10 mantissa. BF16 matches FP32's exponent range, so gradients rarely overflow/underflow, eliminating the need for loss scaling. Trade: lower precision but wider range.", "zh-CN": "BF16（bfloat16）：1 符号位 + 8 指数位 + 7 尾数位。FP16：1 符号位 + 5 指数位 + 10 尾数位。BF16 匹配 FP32 的指数范围，因此梯度很少溢出/下溢，无需损失缩放。代价：精度更低但范围更大。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mem-opt-004",
+    "question": { "en-US": "What is CPU offloading in the context of training large models?", "zh-CN": "训练大模型中的 CPU 卸载是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Running parts of the model on CPU instead of GPU", "zh-CN": "在 CPU 而非 GPU 上运行模型的部分" } },
+      { "key": "B", "text": { "en-US": "Moving optimizer states and/or parameters to CPU RAM when not in use, then prefetching back to GPU", "zh-CN": "不使用时将优化器状态和/或参数移到 CPU RAM，然后预取回 GPU" } },
+      { "key": "C", "text": { "en-US": "Offloading the data loading pipeline to CPU", "zh-CN": "将数据加载流水线卸载到 CPU" } },
+      { "key": "D", "text": { "en-US": "Using CPU for gradient computation while GPU handles forward pass", "zh-CN": "CPU 用于梯度计算而 GPU 处理前向传播" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "CPU offloading (DeepSpeed ZeRO-Offload, ZeRO-Infinity) stores optimizer states, gradients, or even parameters in CPU RAM (or NVMe). Data is prefetched to GPU before needed. Trades PCIe bandwidth for GPU memory savings.", "zh-CN": "CPU 卸载（DeepSpeed ZeRO-Offload、ZeRO-Infinity）将优化器状态、梯度甚至参数存储在 CPU RAM（或 NVMe）中。数据在需要前预取到 GPU。以 PCIe 带宽换取 GPU 内存节省。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mem-opt-005",
+    "question": { "en-US": "What is the memory breakdown for training a model with Adam optimizer in FP32?", "zh-CN": "使用 Adam 优化器以 FP32 训练模型的内存分解是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "2x model size (weights + gradients)", "zh-CN": "2 倍模型大小（权重 + 梯度）" } },
+      { "key": "B", "text": { "en-US": "4x model size (weights + gradients + 2 optimizer states: momentum and variance)", "zh-CN": "4 倍模型大小（权重 + 梯度 + 2 个优化器状态：动量和方差）" } },
+      { "key": "C", "text": { "en-US": "1x model size (only weights)", "zh-CN": "1 倍模型大小（仅权重）" } },
+      { "key": "D", "text": { "en-US": "8x model size", "zh-CN": "8 倍模型大小" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "For each FP32 parameter (4 bytes): weights (4B) + gradients (4B) + Adam momentum (4B) + Adam variance (4B) = 16 bytes total = 4x the model parameter size. Plus activations on top of this.", "zh-CN": "每个 FP32 参数（4 字节）：权重（4B）+ 梯度（4B）+ Adam 动量（4B）+ Adam 方差（4B）= 总共 16 字节 = 4 倍模型参数大小。在此基础上还有激活值。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mem-opt-006",
+    "question": { "en-US": "What is loss scaling in mixed precision training?", "zh-CN": "混合精度训练中的损失缩放是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Normalizing the loss value to be between 0 and 1", "zh-CN": "将损失值归一化到 0 和 1 之间" } },
+      { "key": "B", "text": { "en-US": "Multiplying the loss by a large factor to prevent FP16 gradient underflow, then dividing gradients before optimizer step", "zh-CN": "将损失乘以大系数防止 FP16 梯度下溢，在优化器步骤前除以梯度" } },
+      { "key": "C", "text": { "en-US": "Scaling the loss function to reduce training time", "zh-CN": "缩放损失函数以减少训练时间" } },
+      { "key": "D", "text": { "en-US": "Adjusting the loss based on batch size", "zh-CN": "根据批次大小调整损失" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "FP16 has limited range: very small gradients (< 5.96e-8) become zero. Loss scaling multiplies the loss by a large factor (e.g., 1024) so that gradients are shifted into FP16's representable range, then divides before the optimizer step.", "zh-CN": "FP16 范围有限：非常小的梯度（< 5.96e-8）变为零。损失缩放将损失乘以大系数（如 1024），使梯度移入 FP16 可表示范围，然后在优化器步骤前除回。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mem-opt-007",
+    "question": { "en-US": "What is selective activation checkpointing?", "zh-CN": "什么是选择性激活检查点？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Only saving activations for layers with the most parameters", "zh-CN": "仅保存参数最多的层的激活值" } },
+      { "key": "B", "text": { "en-US": "Checkpointing only the most memory-expensive activations (like attention scores) while keeping cheap ones", "zh-CN": "仅对最消耗内存的激活值（如注意力分数）设置检查点，保留开销小的" } },
+      { "key": "C", "text": { "en-US": "Randomly selecting which activations to checkpoint", "zh-CN": "随机选择哪些激活值设置检查点" } },
+      { "key": "D", "text": { "en-US": "Only checkpointing during the first epoch", "zh-CN": "仅在第一个 epoch 期间设置检查点" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Selective checkpointing saves memory-heavy activations (like N×N attention matrices) but keeps cheap-to-store activations (like linear outputs). This achieves most of full checkpointing's memory savings with less recomputation overhead.", "zh-CN": "选择性检查点保存消耗内存大的激活值（如 N×N 注意力矩阵）但保留存储开销小的激活值（如线性输出）。这以更少的重计算开销实现了完全检查点的大部分内存节省。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "mem-opt-008",
+    "question": { "en-US": "How much GPU memory does a 7B parameter model need just for weights in FP16?", "zh-CN": "一个 7B 参数模型仅权重在 FP16 下需要多少 GPU 内存？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "~7 GB", "zh-CN": "~7 GB" } },
+      { "key": "B", "text": { "en-US": "~14 GB", "zh-CN": "~14 GB" } },
+      { "key": "C", "text": { "en-US": "~28 GB", "zh-CN": "~28 GB" } },
+      { "key": "D", "text": { "en-US": "~3.5 GB", "zh-CN": "~3.5 GB" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Each parameter in FP16 = 2 bytes. 7 billion × 2 bytes = 14 GB for weights alone. For training with Adam in mixed precision, you also need FP32 master weights (28 GB) + Adam states (28 GB) + gradients (14 GB) = ~84 GB total.", "zh-CN": "FP16 每个参数 = 2 字节。70 亿 × 2 字节 = 14 GB 仅权重。使用 Adam 混合精度训练还需要 FP32 主权重（28 GB）+ Adam 状态（28 GB）+ 梯度（14 GB）= 总共约 84 GB。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "mem-opt-009",
+    "question": { "en-US": "What is the memory overhead of KV-cache for a 32-layer, 32-head model with 128 head_dim at sequence length 2048?", "zh-CN": "一个 32 层、32 头、head_dim=128 的模型在序列长度 2048 时 KV 缓存的内存开销是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "~1 GB per sequence in FP16", "zh-CN": "FP16 下每序列约 1 GB" } },
+      { "key": "B", "text": { "en-US": "~0.5 GB per sequence in FP16", "zh-CN": "FP16 下每序列约 0.5 GB" } },
+      { "key": "C", "text": { "en-US": "~64 MB per sequence in FP16", "zh-CN": "FP16 下每序列约 64 MB" } },
+      { "key": "D", "text": { "en-US": "~4 GB per sequence in FP16", "zh-CN": "FP16 下每序列约 4 GB" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "KV-cache size per sequence = 2 (K+V) × 32 layers × 32 heads × 128 dim × 2048 seq × 2 bytes (FP16) = 2 × 32 × 32 × 128 × 2048 × 2 = ~536 MB ≈ 0.5 GB. This is why long-context inference is memory-intensive.", "zh-CN": "每序列 KV 缓存大小 = 2(K+V) × 32 层 × 32 头 × 128 维 × 2048 序列 × 2 字节(FP16) = 2 × 32 × 32 × 128 × 2048 × 2 = ~536 MB ≈ 0.5 GB。这就是长上下文推理内存密集的原因。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "mem-opt-010",
+    "question": { "en-US": "What is memory-efficient attention (xformers-style)?", "zh-CN": "什么是内存高效注意力（xformers 风格）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Attention using sparse matrices", "zh-CN": "使用稀疏矩阵的注意力" } },
+      { "key": "B", "text": { "en-US": "Computing attention in chunks to avoid storing the full N×N attention matrix", "zh-CN": "分块计算注意力以避免存储完整的 N×N 注意力矩阵" } },
+      { "key": "C", "text": { "en-US": "Quantizing the attention matrix to INT8", "zh-CN": "将注意力矩阵量化为 INT8" } },
+      { "key": "D", "text": { "en-US": "Using CPU memory for the attention matrix", "zh-CN": "使用 CPU 内存存储注意力矩阵" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Memory-efficient attention processes Q, K, V in tiles/chunks, computing and consuming attention scores on-the-fly without materializing the full (seq_len × seq_len) matrix. This reduces attention memory from O(N^2) to O(N), enabling longer sequences.", "zh-CN": "内存高效注意力以分块方式处理 Q、K、V，即时计算和消费注意力分数，无需实例化完整的 (seq_len × seq_len) 矩阵。这将注意力内存从 O(N^2) 减少到 O(N)，支持更长序列。" },
+    "difficulty": "medium"
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "dist-train-001",
+    "question": { "en-US": "What does DDP (DistributedDataParallel) do?", "zh-CN": "DDP（DistributedDataParallel）做什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Splits the model across multiple GPUs", "zh-CN": "将模型分割到多个 GPU 上" } },
+      { "key": "B", "text": { "en-US": "Replicates the model on each GPU and synchronizes gradients via AllReduce", "zh-CN": "在每个 GPU 上复制模型并通过 AllReduce 同步梯度" } },
+      { "key": "C", "text": { "en-US": "Distributes data to GPUs without gradient sync", "zh-CN": "将数据分发到 GPU 而不同步梯度" } },
+      { "key": "D", "text": { "en-US": "Compresses the model to fit on a single GPU", "zh-CN": "压缩模型以适应单个 GPU" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "DDP keeps a full copy of the model on each GPU. Each GPU processes a different mini-batch, computes gradients locally, then AllReduce averages gradients across all GPUs before the optimizer step.", "zh-CN": "DDP 在每个 GPU 上保留模型的完整副本。每个 GPU 处理不同的小批次，本地计算梯度，然后 AllReduce 在所有 GPU 上平均梯度，再执行优化器步骤。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "dist-train-002",
+    "question": { "en-US": "What is tensor parallelism?", "zh-CN": "什么是张量并行？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Splitting input data tensors across GPUs", "zh-CN": "将输入数据张量分割到多个 GPU" } },
+      { "key": "B", "text": { "en-US": "Splitting individual weight matrices (layers) across GPUs", "zh-CN": "将单个权重矩阵（层）分割到多个 GPU" } },
+      { "key": "C", "text": { "en-US": "Running different layers on different GPUs", "zh-CN": "在不同 GPU 上运行不同的层" } },
+      { "key": "D", "text": { "en-US": "Using tensor cores for parallel computation", "zh-CN": "使用张量核心进行并行计算" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Tensor parallelism partitions weight matrices within a single layer across GPUs. For example, a linear layer's weight can be split column-wise, with each GPU computing part of the output, then combining via AllReduce or AllGather.", "zh-CN": "张量并行将单层内的权重矩阵分区到多个 GPU。例如，线性层的权重可以按列分割，每个 GPU 计算输出的一部分，然后通过 AllReduce 或 AllGather 组合。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "dist-train-003",
+    "question": { "en-US": "What is pipeline parallelism?", "zh-CN": "什么是流水线并行？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Splitting input data into micro-batches and processing them across GPUs pipeline-style", "zh-CN": "将输入数据分成微批次，以流水线方式在 GPU 间处理" } },
+      { "key": "B", "text": { "en-US": "Running the same layer in parallel across GPUs", "zh-CN": "在 GPU 间并行运行相同的层" } },
+      { "key": "C", "text": { "en-US": "Using CPU and GPU simultaneously in a pipeline", "zh-CN": "以流水线方式同时使用 CPU 和 GPU" } },
+      { "key": "D", "text": { "en-US": "Streaming data from disk to GPU in a pipeline", "zh-CN": "以流水线方式从磁盘传输数据到 GPU" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Pipeline parallelism assigns consecutive groups of layers to different GPUs. A mini-batch is split into micro-batches that flow through the pipeline. GPU 0 processes layer 1-4, GPU 1 processes layer 5-8, etc.", "zh-CN": "流水线并行将连续的层组分配给不同的 GPU。小批次被分割成微批次流过流水线。GPU 0 处理第 1-4 层，GPU 1 处理第 5-8 层等。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "dist-train-004",
+    "question": { "en-US": "What problem does ZeRO (Zero Redundancy Optimizer) solve?", "zh-CN": "ZeRO（零冗余优化器）解决什么问题？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Reduces computation time by skipping zero gradients", "zh-CN": "通过跳过零梯度减少计算时间" } },
+      { "key": "B", "text": { "en-US": "Eliminates redundant memory usage of optimizer states, gradients, and parameters across GPUs", "zh-CN": "消除优化器状态、梯度和参数在 GPU 间的冗余内存使用" } },
+      { "key": "C", "text": { "en-US": "Sets all gradients to zero for initialization", "zh-CN": "将所有梯度初始化为零" } },
+      { "key": "D", "text": { "en-US": "Reduces network bandwidth to zero using compression", "zh-CN": "使用压缩将网络带宽减少到零" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "ZeRO partitions optimizer states (Stage 1), gradients (Stage 2), and parameters (Stage 3) across GPUs instead of replicating them. This dramatically reduces per-GPU memory while keeping DDP-like simplicity.", "zh-CN": "ZeRO 将优化器状态（阶段 1）、梯度（阶段 2）和参数（阶段 3）分区到各 GPU 而非复制。这大幅减少每 GPU 内存，同时保持类似 DDP 的简单性。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "dist-train-005",
+    "question": { "en-US": "What collective communication operation is used by DDP to synchronize gradients?", "zh-CN": "DDP 使用什么集合通信操作来同步梯度？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Broadcast", "zh-CN": "Broadcast（广播）" } },
+      { "key": "B", "text": { "en-US": "AllReduce", "zh-CN": "AllReduce（全归约）" } },
+      { "key": "C", "text": { "en-US": "Scatter", "zh-CN": "Scatter（分散）" } },
+      { "key": "D", "text": { "en-US": "Gather", "zh-CN": "Gather（收集）" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "AllReduce computes the sum (or average) of gradients across all ranks and distributes the result to every rank. It's more efficient than Reduce + Broadcast and is the backbone of DDP synchronization.", "zh-CN": "AllReduce 计算所有 rank 上梯度的总和（或平均值）并将结果分发给每个 rank。它比 Reduce + Broadcast 更高效，是 DDP 同步的核心。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "dist-train-006",
+    "question": { "en-US": "What is FSDP (Fully Sharded Data Parallel)?", "zh-CN": "什么是 FSDP（完全分片数据并行）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A data loading strategy that shards datasets across nodes", "zh-CN": "一种在节点间分片数据集的数据加载策略" } },
+      { "key": "B", "text": { "en-US": "PyTorch's implementation of ZeRO Stage 3 that shards parameters, gradients, and optimizer states", "zh-CN": "PyTorch 实现的 ZeRO 阶段 3，分片参数、梯度和优化器状态" } },
+      { "key": "C", "text": { "en-US": "A file system designed for distributed training", "zh-CN": "为分布式训练设计的文件系统" } },
+      { "key": "D", "text": { "en-US": "A technique to shard the model across file servers", "zh-CN": "一种将模型分片到文件服务器的技术" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "FSDP implements ZeRO-3 in PyTorch. It shards all model states across GPUs and uses AllGather to collect parameters before forward/backward, then ReduceScatter for gradient synchronization. Dramatically reduces per-GPU memory.", "zh-CN": "FSDP 在 PyTorch 中实现 ZeRO-3。它将所有模型状态分片到各 GPU，在前向/反向传播前使用 AllGather 收集参数，然后用 ReduceScatter 进行梯度同步。大幅减少每 GPU 内存。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "dist-train-007",
+    "question": { "en-US": "What is the \"bubble\" problem in pipeline parallelism?", "zh-CN": "流水线并行中的\"气泡\"问题是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Memory leaks that grow over time", "zh-CN": "随时间增长的内存泄漏" } },
+      { "key": "B", "text": { "en-US": "GPU idle time at the start and end of a pipeline iteration", "zh-CN": "流水线迭代开始和结束时的 GPU 空闲时间" } },
+      { "key": "C", "text": { "en-US": "Network congestion during gradient synchronization", "zh-CN": "梯度同步期间的网络拥塞" } },
+      { "key": "D", "text": { "en-US": "Overflow in the pipeline buffer", "zh-CN": "流水线缓冲区溢出" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Pipeline bubbles are periods when some GPUs are idle waiting for their input or for backward passes. The bubble fraction = (num_stages - 1) / num_microbatches. More microbatches reduce the bubble.", "zh-CN": "流水线气泡是某些 GPU 空闲等待输入或反向传播的时间段。气泡比例 = (阶段数 - 1) / 微批次数。更多微批次减少气泡。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "dist-train-008",
+    "question": { "en-US": "What is the difference between AllGather and AllReduce?", "zh-CN": "AllGather 和 AllReduce 有什么区别？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "AllGather collects all shards to every rank; AllReduce sums and distributes results to all", "zh-CN": "AllGather 将所有分片收集到每个 rank；AllReduce 求和并将结果分发给所有" } },
+      { "key": "B", "text": { "en-US": "They are the same operation with different names", "zh-CN": "它们是不同名称的相同操作" } },
+      { "key": "C", "text": { "en-US": "AllGather reduces data, AllReduce gathers it", "zh-CN": "AllGather 归约数据，AllReduce 收集数据" } },
+      { "key": "D", "text": { "en-US": "AllGather is synchronous, AllReduce is asynchronous", "zh-CN": "AllGather 是同步的，AllReduce 是异步的" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "AllGather: each rank has a shard, after AllGather every rank has all shards concatenated. AllReduce: each rank has a full copy, after AllReduce every rank has the sum (or mean). AllReduce = ReduceScatter + AllGather.", "zh-CN": "AllGather：每个 rank 有一个分片，AllGather 后每个 rank 有所有分片的拼接。AllReduce：每个 rank 有完整副本，AllReduce 后每个 rank 有总和（或均值）。AllReduce = ReduceScatter + AllGather。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "dist-train-009",
+    "question": { "en-US": "What is the main advantage of Ring AllReduce?", "zh-CN": "Ring AllReduce 的主要优势是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "It requires only one GPU to do all the work", "zh-CN": "它只需要一个 GPU 完成所有工作" } },
+      { "key": "B", "text": { "en-US": "Communication volume per GPU is independent of the number of GPUs", "zh-CN": "每个 GPU 的通信量与 GPU 数量无关" } },
+      { "key": "C", "text": { "en-US": "It eliminates the need for network hardware", "zh-CN": "它消除了对网络硬件的需求" } },
+      { "key": "D", "text": { "en-US": "It requires no synchronization between GPUs", "zh-CN": "它不需要 GPU 之间的同步" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "In Ring AllReduce, each GPU sends and receives 2 * (N-1)/N of data regardless of the total number of GPUs (N). The per-GPU bandwidth cost stays constant as you scale, making it bandwidth-optimal.", "zh-CN": "在 Ring AllReduce 中，每个 GPU 发送和接收 2 * (N-1)/N 的数据，与 GPU 总数（N）无关。每 GPU 带宽成本随扩展保持恒定，使其带宽最优。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "dist-train-010",
+    "question": { "en-US": "What is expert parallelism in the context of Mixture-of-Experts (MoE) models?", "zh-CN": "在混合专家（MoE）模型中，专家并行是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Training multiple small models and ensembling their outputs", "zh-CN": "训练多个小模型并集成它们的输出" } },
+      { "key": "B", "text": { "en-US": "Placing different experts on different GPUs, routing tokens to the relevant GPU", "zh-CN": "将不同专家放在不同 GPU 上，将 token 路由到相关 GPU" } },
+      { "key": "C", "text": { "en-US": "Having human experts validate each training step", "zh-CN": "让人类专家验证每个训练步骤" } },
+      { "key": "D", "text": { "en-US": "Using expert knowledge to tune hyperparameters", "zh-CN": "使用专家知识调优超参数" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "In MoE expert parallelism, different expert sub-networks are distributed across GPUs. A gating network routes tokens to the appropriate experts. All-to-All communication exchanges tokens between GPUs.", "zh-CN": "在 MoE 专家并行中，不同的专家子网络分布在各 GPU 上。门控网络将 token 路由到相应的专家。All-to-All 通信在 GPU 之间交换 token。" },
+    "difficulty": "hard"
+  }
+]

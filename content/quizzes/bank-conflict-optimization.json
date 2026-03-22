@@ -1,0 +1,158 @@
+[
+  {
+    "id": "bank-conflict-01",
+    "question": { "en-US": "How many memory banks does typical NVIDIA GPU shared memory have?", "zh-CN": "典型的 NVIDIA GPU 共享内存有多少个内存银行？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "16 banks", "zh-CN": "16 个银行" } },
+      { "key": "B", "text": { "en-US": "32 banks", "zh-CN": "32 个银行" } },
+      { "key": "C", "text": { "en-US": "64 banks", "zh-CN": "64 个银行" } },
+      { "key": "D", "text": { "en-US": "128 banks", "zh-CN": "128 个银行" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Most NVIDIA GPUs have 32 shared memory banks, matching the warp size of 32 threads. Each bank can serve one 4-byte access per cycle.", "zh-CN": "大多数 NVIDIA GPU 有 32 个共享内存银行，与 32 线程的 warp 大小匹配。每个银行每周期可服务一次 4 字节访问。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "bank-conflict-02",
+    "question": { "en-US": "What causes a bank conflict in GPU shared memory?", "zh-CN": "什么会导致 GPU 共享内存中的 bank conflict？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "When threads access consecutive memory addresses", "zh-CN": "当线程访问连续的内存地址时" } },
+      { "key": "B", "text": { "en-US": "When multiple threads access different addresses in the same bank", "zh-CN": "当多个线程访问同一银行的不同地址时" } },
+      { "key": "C", "text": { "en-US": "When threads access different banks simultaneously", "zh-CN": "当线程同时访问不同银行时" } },
+      { "key": "D", "text": { "en-US": "When shared memory is fully utilized", "zh-CN": "当共享内存被充分利用时" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Bank conflict occurs when multiple threads in a warp access different addresses within the same bank, causing serialized access and performance degradation.", "zh-CN": "当 warp 中的多个线程访问同一银行内的不同地址时，发生 bank conflict，导致访问串行化和性能下降。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "bank-conflict-03",
+    "question": { "en-US": "For access pattern `data[tid * 2]` with 32 threads, what is the bank conflict level?", "zh-CN": "对于访问模式 `data[tid * 2]`（32 个线程），bank conflict 级别是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "No conflict", "zh-CN": "无冲突" } },
+      { "key": "B", "text": { "en-US": "2-way conflict", "zh-CN": "2-way 冲突" } },
+      { "key": "C", "text": { "en-US": "4-way conflict", "zh-CN": "4-way 冲突" } },
+      { "key": "D", "text": { "en-US": "32-way conflict", "zh-CN": "32-way 冲突" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Stride of 2 causes 2-way bank conflict because gcd(2, 32) = 2. Two threads access the same bank, requiring 2 cycles instead of 1 (50% performance).", "zh-CN": "步长 2 导致 2-way bank conflict，因为 gcd(2, 32) = 2。两个线程访问同一银行，需要 2 个周期而非 1 个（50% 性能）。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "bank-conflict-04",
+    "question": { "en-US": "Which access pattern has NO bank conflict?", "zh-CN": "哪个访问模式没有 bank conflict？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "data[tid * 4]", "zh-CN": "data[tid * 4]" } },
+      { "key": "B", "text": { "en-US": "data[tid * 32]", "zh-CN": "data[tid * 32]" } },
+      { "key": "C", "text": { "en-US": "data[tid * 33]", "zh-CN": "data[tid * 33]" } },
+      { "key": "D", "text": { "en-US": "data[tid * 2]", "zh-CN": "data[tid * 2]" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Stride of 32 means each thread accesses a different bank (32 elements = 128 bytes = exactly 32 banks). Stride 33 causes worst-case 32-way conflict.", "zh-CN": "步长 32 意味着每个线程访问不同银行（32 元素=128 字节=正好 32 银行）。步长 33 导致最差的 32-way 冲突。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "bank-conflict-05",
+    "question": { "en-US": "What is the most effective and simplest optimization for bank conflicts?", "zh-CN": "对于 bank conflict 最有效且最简单的优化是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Using swizzle addressing", "zh-CN": "使用 swizzle 寻址" } },
+      { "key": "B", "text": { "en-US": "Adding padding to shared memory arrays", "zh-CN": "为共享内存数组添加 padding" } },
+      { "key": "C", "text": { "en-US": "Reducing block size", "zh-CN": "减小块大小" } },
+      { "key": "D", "text": { "en-US": "Using atomic operations", "zh-CN": "使用原子操作" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Adding padding (e.g., changing [32][32] to [32][33]) is the simplest and most effective solution. It breaks bank alignment with minimal code changes and can provide 3-4x speedup.", "zh-CN": "添加 padding（例如将 [32][32] 改为 [32][33]）是最简单最有效的解决方案。它以最小的代码更改打破银行对齐，可提供 3-4 倍加速。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "bank-conflict-06",
+    "question": { "en-US": "For a 32x32 matrix transpose, what padding eliminates bank conflicts?", "zh-CN": "对于 32x32 矩阵转置，什么 padding 可以消除 bank conflict？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Change to 32x32 (no padding)", "zh-CN": "改为 32x32（无 padding）" } },
+      { "key": "B", "text": { "en-US": "Change to 32x33", "zh-CN": "改为 32x33" } },
+      { "key": "C", "text": { "en-US": "Change to 32x34", "zh-CN": "改为 32x34" } },
+      { "key": "D", "text": { "en-US": "Change to 32x64", "zh-CN": "改为 32x64" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Changing from [32][32] to [32][33] adds 1 column of padding. This makes the stride 33 (prime number), distributing accesses across all banks with no conflicts.", "zh-CN": "从 [32][32] 改为 [32][33] 添加 1 列 padding。这使步长为 33（质数），将访问分布到所有银行且无冲突。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "bank-conflict-07",
+    "question": { "en-US": "What is the performance impact of a 4-way bank conflict?", "zh-CN": "4-way bank conflict 的性能影响是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "100% performance (no impact)", "zh-CN": "100% 性能（无影响）" } },
+      { "key": "B", "text": { "en-US": "50% performance (2x slower)", "zh-CN": "50% 性能（慢 2 倍）" } },
+      { "key": "C", "text": { "en-US": "25% performance (4x slower)", "zh-CN": "25% 性能（慢 4 倍）" } },
+      { "key": "D", "text": { "en-US": "3.125% performance (32x slower)", "zh-CN": "3.125% 性能（慢 32 倍）" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "4-way conflict means 4 threads share the same bank, requiring 4 cycles instead of 1. This results in 25% of peak performance (1/4 = 0.25).", "zh-CN": "4-way 冲突意味着 4 个线程共享同一银行，需要 4 个周期而非 1 个。这导致 25% 峰值性能（1/4 = 0.25）。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "bank-conflict-08",
+    "question": { "en-US": "Which tool is best for detecting bank conflicts in Triton kernels?", "zh-CN": "哪个工具最适合检测 Triton 内核中的 bank conflict？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "CUDA-GDB", "zh-CN": "CUDA-GDB" } },
+      { "key": "B", "text": { "en-US": "Nsight Compute", "zh-CN": "Nsight Compute" } },
+      { "key": "C", "text": { "en-US": "nvprof", "zh-CN": "nvprof" } },
+      { "key": "D", "text": { "en-US": "cuda-memcheck", "zh-CN": "cuda-memcheck" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Nsight Compute provides detailed bank conflict metrics: `l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum` for loads and similar for stores.", "zh-CN": "Nsight Compute 提供详细的 bank conflict 指标：`l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum` 用于加载，类似的用于存储。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "bank-conflict-09",
+    "question": { "en-US": "What is the benefit of vectorized memory access?", "zh-CN": "向量化内存访问的好处是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Reduces code complexity", "zh-CN": "降低代码复杂度" } },
+      { "key": "B", "text": { "en-US": "Increases register usage", "zh-CN": "增加寄存器使用" } },
+      { "key": "C", "text": { "en-US": "Reduces number of memory transactions", "zh-CN": "减少内存事务数量" } },
+      { "key": "D", "text": { "en-US": "Eliminates all bank conflicts", "zh-CN": "消除所有 bank conflict" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "Vectorized access (e.g., float4) loads 16 bytes in one transaction instead of 4 separate 4-byte loads. This reduces memory traffic and bank pressure.", "zh-CN": "向量化访问（如 float4）在一次事务中加载 16 字节，而非 4 次独立的 4 字节加载。这减少了内存流量和银行压力。" },
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "bank-conflict-10",
+    "question": { "en-US": "Which block size is optimal for avoiding bank conflicts?", "zh-CN": "哪个块大小最适合避免 bank conflict？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "31 threads", "zh-CN": "31 线程" } },
+      { "key": "B", "text": { "en-US": "32 threads", "zh-CN": "32 线程" } },
+      { "key": "C", "text": { "en-US": "33 threads", "zh-CN": "33 线程" } },
+      { "key": "D", "text": { "en-US": "100 threads", "zh-CN": "100 线程" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Block sizes that are multiples of 32 (warp size) provide regular memory access patterns. 32, 64, 128, 256 are all good choices.", "zh-CN": "32 倍数（warp 大小）的块大小提供规则的内存访问模式。32、64、128、256 都是好的选择。" },
+    "difficulty": "beginner"
+  },
+  {
+    "id": "bank-conflict-11",
+    "question": { "en-US": "What is the worst-case bank conflict scenario?", "zh-CN": "最差的 bank conflict 场景是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "All 32 threads access the same bank", "zh-CN": "32 个线程全部访问同一银行" } },
+      { "key": "B", "text": { "en-US": "16 threads access one bank, 16 access another", "zh-CN": "16 个线程访问一个银行，16 个访问另一个" } },
+      { "key": "C", "text": { "en-US": "Each thread accesses a different bank", "zh-CN": "每个线程访问不同银行" } },
+      { "key": "D", "text": { "en-US": "Threads access memory sequentially", "zh-CN": "线程顺序访问内存" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "32-way conflict (all threads access same bank) is worst case, occurring with stride 33, 65, etc. Performance drops to 3.125% (1/32) of peak.", "zh-CN": "32-way 冲突（所有线程访问同一银行）是最差情况，出现在步长 33、65 等。性能降至峰值的 3.125%（1/32）。" },
+    "difficulty": "advanced"
+  },
+  {
+    "id": "bank-conflict-12",
+    "question": { "en-US": "What target bandwidth should optimized Triton kernels achieve on H100?", "zh-CN": "优化后的 Triton 内核在 H100 上应达到什么目标带宽？" },
+    "options": [
+      { "key": "A", "text": { "en-US": ">50% of 3.35 TB/s (>1.67 TB/s)", "zh-CN": ">3.35 TB/s 的 50% (>1.67 TB/s)" } },
+      { "key": "B", "text": { "en-US": ">80% of 3.35 TB/s (>2.7 TB/s)", "zh-CN": ">3.35 TB/s 的 80% (>2.7 TB/s)" } },
+      { "key": "C", "text": { "en-US": "100% of 3.35 TB/s (3.35 TB/s)", "zh-CN": "3.35 TB/s 的 100% (3.35 TB/s)" } },
+      { "key": "D", "text": { "en-US": ">90% of 3.35 TB/s (>3.0 TB/s)", "zh-CN": ">3.35 TB/s 的 90% (>3.0 TB/s)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Well-optimized kernels should achieve >80% of theoretical bandwidth. For H100 (3.35 TB/s), this means >2.7 TB/s. 100% is practically impossible due to overhead.", "zh-CN": "优化良好的内核应达到>80% 理论带宽。对于 H100（3.35 TB/s），这意味着>2.7 TB/s。由于开销，100% 实际上不可能。" },
+    "difficulty": "advanced"
+  }
+]

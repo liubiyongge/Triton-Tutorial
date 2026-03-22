@@ -1,0 +1,158 @@
+[
+  {
+    "id": "trans-comp-001",
+    "question": { "en-US": "What is the FLOPs complexity of attention score computation (Q @ K^T) for sequence length S?", "zh-CN": "注意力分数计算 (Q @ K^T) 对于序列长度 S 的 FLOPs 复杂度是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "O(S)", "zh-CN": "O(S)" } },
+      { "key": "B", "text": { "en-US": "O(S²)", "zh-CN": "O(S²)" } },
+      { "key": "C", "text": { "en-US": "O(H²)", "zh-CN": "O(H²)" } },
+      { "key": "D", "text": { "en-US": "O(B×S)", "zh-CN": "O(B×S)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Attention scores compute Q @ K^T resulting in [B, N_h, S, S] matrix. The FLOPs are 2 × B × N_h × S × S × H_q = O(S²), quadratic in sequence length.", "zh-CN": "注意力分数计算 Q @ K^T 产生 [B, N_h, S, S] 矩阵。FLOPs 是 2 × B × N_h × S × S × H_q = O(S²)，序列长度的二次方。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "trans-comp-002",
+    "question": { "en-US": "For a Transformer with H=4096, H_int=4H (SwiGLU), what is the approximate FLOPs ratio of MLP to Attention?", "zh-CN": "对于 H=4096, H_int=4H (SwiGLU) 的 Transformer，MLP 与注意力的 FLOPs 比率大约是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "1:1", "zh-CN": "1:1" } },
+      { "key": "B", "text": { "en-US": "1.5-2:1", "zh-CN": "1.5-2:1" } },
+      { "key": "C", "text": { "en-US": "5:1", "zh-CN": "5:1" } },
+      { "key": "D", "text": { "en-US": "10:1", "zh-CN": "10:1" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "For SwiGLU with H_int=4H: FLOPs_MLP ≈ 20×B×S×H², FLOPs_Attn ≈ 8×B×S×H² + 4×B×S²×H. For typical S, MLP is 1.5-2x attention FLOPs.", "zh-CN": "对于 H_int=4H 的 SwiGLU：FLOPs_MLP ≈ 20×B×S×H²，FLOPs_Attn ≈ 8×B×S×H² + 4×B×S²×H。对于典型 S，MLP 是注意力 FLOPs 的 1.5-2 倍。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "trans-comp-003",
+    "question": { "en-US": "What is the arithmetic intensity (FLOPs/byte) of embedding lookup?", "zh-CN": "嵌入查找的算术强度（FLOPs/byte）是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "~1 FLOP/byte", "zh-CN": "~1 FLOP/byte" } },
+      { "key": "B", "text": { "en-US": "~10 FLOPs/byte", "zh-CN": "~10 FLOPs/byte" } },
+      { "key": "C", "text": { "en-US": "~100 FLOPs/byte", "zh-CN": "~100 FLOPs/byte" } },
+      { "key": "D", "text": { "en-US": "0 FLOPs (pure memory operation)", "zh-CN": "0 FLOPs（纯内存操作）" } }
+    ],
+    "answer": "D",
+    "explanation": { "en-US": "Embedding lookup is an index-based memory read with zero arithmetic operations. It's purely memory-bound with effectively 0 arithmetic intensity.", "zh-CN": "嵌入查找是基于索引的内存读取，无数学运算。它是纯内存受限，有效算术强度为 0。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "trans-comp-004",
+    "question": { "en-US": "On H100 (989 TFLOPS FP16, 3.35 TB/s), what is the break-even arithmetic intensity?", "zh-CN": "在 H100 (989 TFLOPS FP16, 3.35 TB/s) 上，平衡算术强度是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "~100 FLOPs/byte", "zh-CN": "~100 FLOPs/byte" } },
+      { "key": "B", "text": { "en-US": "~295 FLOPs/byte", "zh-CN": "~295 FLOPs/byte" } },
+      { "key": "C", "text": { "en-US": "~590 FLOPs/byte", "zh-CN": "~590 FLOPs/byte" } },
+      { "key": "D", "text": { "en-US": "~1000 FLOPs/byte", "zh-CN": "~1000 FLOPs/byte" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Break-even AI = Peak_FLOPS / Peak_Bandwidth = 989T / 3.35T = 295 FLOPs/byte. Below this is memory-bound, above is compute-bound.", "zh-CN": "平衡 AI = 峰值 FLOPS / 峰值带宽 = 989T / 3.35T = 295 FLOPs/byte。低于此是内存受限，高于是计算受限。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "trans-comp-005",
+    "question": { "en-US": "For long sequences (S > 4096), which Transformer component dominates FLOPs?", "zh-CN": "对于长序列 (S > 4096)，哪个 Transformer 组件主导 FLOPs？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "MLP (SwiGLU)", "zh-CN": "MLP (SwiGLU)" } },
+      { "key": "B", "text": { "en-US": "Attention (due to S² term)", "zh-CN": "注意力（由于 S² 项）" } },
+      { "key": "C", "text": { "en-US": "Embedding", "zh-CN": "嵌入" } },
+      { "key": "D", "text": { "en-US": "LayerNorm", "zh-CN": "LayerNorm" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Attention has O(S²) FLOPs from the Q @ K^T operation. For S=4096, the S² term (4×B×S²×H) dominates over MLP's O(S) scaling.", "zh-CN": "注意力来自 Q @ K^T 操作有 O(S²) FLOPs。对于 S=4096，S² 项 (4×B×S²×H) 主导超过 MLP 的 O(S) 缩放。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "trans-comp-006",
+    "question": { "en-US": "What optimization is best for memory-bound components like embedding?", "zh-CN": "对于嵌入等内存受限组件，什么优化最好？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Enable TensorCore", "zh-CN": "启用 TensorCore" } },
+      { "key": "B", "text": { "en-US": "Use quantization (INT8/FP8) to reduce memory traffic", "zh-CN": "使用量化 (INT8/FP8) 减少内存流量" } },
+      { "key": "C", "text": { "en-US": "Increase batch size", "zh-CN": "增加批次大小" } },
+      { "key": "D", "text": { "en-US": "Use kernel fusion", "zh-CN": "使用内核融合" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "For memory-bound components, reducing memory traffic via quantization (INT8/FP8) directly improves performance by reducing bytes transferred.", "zh-CN": "对于内存受限组件，通过量化 (INT8/FP8) 减少内存流量直接通过减少传输字节提高性能。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "trans-comp-007",
+    "question": { "en-US": "What is the memory complexity of KV cache for standard MHA?", "zh-CN": "标准 MHA 的 KV 缓存内存复杂度是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "O(B×S×H)", "zh-CN": "O(B×S×H)" } },
+      { "key": "B", "text": { "en-US": "O(B×S²)", "zh-CN": "O(B×S²)" } },
+      { "key": "C", "text": { "en-US": "O(B×S×N_h×H_q)", "zh-CN": "O(B×S×N_h×H_q)" } },
+      { "key": "D", "text": { "en-US": "O(V×H)", "zh-CN": "O(V×H)" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "KV cache stores K and V for each head: 2 × B × S × N_h × H_q × 2 bytes (FP16). This is linear in S but scales with number of heads.", "zh-CN": "KV 缓存为每个头存储 K 和 V：2 × B × S × N_h × H_q × 2 字节 (FP16)。这在 S 中是线性的但随头数缩放。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "trans-comp-008",
+    "question": { "en-US": "For Llama-2 7B (32 layers) with B=1, S=4096, what is the approximate total FLOPs for one forward pass?", "zh-CN": "对于 B=1, S=4096 的 Llama-2 7B (32 层)，一次前向传播的近似总 FLOPs 是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "~10 TFLOPs", "zh-CN": "~10 TFLOPs" } },
+      { "key": "B", "text": { "en-US": "~70 TFLOPs", "zh-CN": "~70 TFLOPs" } },
+      { "key": "C", "text": { "en-US": "~200 TFLOPs", "zh-CN": "~200 TFLOPs" } },
+      { "key": "D", "text": { "en-US": "~1 PFLOPs", "zh-CN": "~1 PFLOPs" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Per layer ≈ 2.2 TFLOPs. For 32 layers: 32 × 2.2T = 70.4 TFLOPs. Plus embedding (~0.1T) is negligible.", "zh-CN": "每层约 2.2 TFLOPs。32 层：32 × 2.2T = 70.4 TFLOPs。加嵌入 (~0.1T) 可忽略。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "trans-comp-009",
+    "question": { "en-US": "What is the effect of increasing batch size B on arithmetic intensity?", "zh-CN": "增加批次大小 B 对算术强度有什么影响？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Decreases AI", "zh-CN": "降低 AI" } },
+      { "key": "B", "text": { "en-US": "No effect", "zh-CN": "无影响" } },
+      { "key": "C", "text": { "en-US": "Increases AI (better GPU utilization)", "zh-CN": "提高 AI（更好的 GPU 利用率）" } },
+      { "key": "D", "text": { "en-US": "Makes it memory-bound", "zh-CN": "使其内存受限" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "Larger batches increase FLOPs as O(B) while memory increases as O(B) but with better amortization of fixed costs, improving arithmetic intensity.", "zh-CN": "更大批次按 O(B) 增加 FLOPs 而内存按 O(B) 增加但更好地分摊固定成本，提高算术强度。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "trans-comp-010",
+    "question": { "en-US": "What is FlashAttention's key memory optimization?", "zh-CN": "FlashAttention 的关键内存优化是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Quantizes attention weights to INT8", "zh-CN": "将注意力权重量化为 INT8" } },
+      { "key": "B", "text": { "en-US": "Reduces memory from O(S²) to O(S) via tiling", "zh-CN": "通过分块将内存从 O(S²) 减少到 O(S)" } },
+      { "key": "C", "text": { "en-US": "Uses sparse attention patterns", "zh-CN": "使用稀疏注意力模式" } },
+      { "key": "D", "text": { "en-US": "Compresses KV cache", "zh-CN": "压缩 KV 缓存" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "FlashAttention uses tiling to compute attention in blocks, avoiding materializing the full S×S attention matrix. This reduces memory from O(S²) to O(S).", "zh-CN": "FlashAttention 使用分块分块计算注意力，避免具体化完整的 S×S 注意力矩阵。这将内存从 O(S²) 减少到 O(S)。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "trans-comp-011",
+    "question": { "en-US": "Which operation in Transformer has the highest arithmetic intensity?", "zh-CN": "Transformer 中哪个操作有最高的算术强度？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Embedding lookup", "zh-CN": "嵌入查找" } },
+      { "key": "B", "text": { "en-US": "LayerNorm", "zh-CN": "LayerNorm" } },
+      { "key": "C", "text": { "en-US": "MLP matrix multiplication", "zh-CN": "MLP 矩阵乘法" } },
+      { "key": "D", "text": { "en-US": "Attention softmax", "zh-CN": "注意力 softmax" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "MLP matrix multiplication (especially SwiGLU with H_int=4H) has AI ~1500-2000 FLOPs/byte, much higher than attention (~300) or embedding (~1).", "zh-CN": "MLP 矩阵乘法（特别是 H_int=4H 的 SwiGLU）有 AI ~1500-2000 FLOPs/byte，远高于注意力 (~300) 或嵌入 (~1)。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "trans-comp-012",
+    "question": { "en-US": "What is the theoretical time on H100 for Llama-2 7B forward pass (B=1, S=4096)?", "zh-CN": "H100 上 Llama-2 7B 前向传播 (B=1, S=4096) 的理论时间是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "~10 ms", "zh-CN": "~10 ms" } },
+      { "key": "B", "text": { "en-US": "~71 ms", "zh-CN": "~71 ms" } },
+      { "key": "C", "text": { "en-US": "~500 ms", "zh-CN": "~500 ms" } },
+      { "key": "D", "text": { "en-US": "~2 seconds", "zh-CN": "~2 秒" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Total FLOPs ≈ 70.4 TFLOPs. H100 FP16 = 989 TFLOPS. Compute time = 70.4T / 989T ≈ 71ms. Actual may be slightly higher due to memory overhead.", "zh-CN": "总 FLOPs ≈ 70.4 TFLOPs。H100 FP16 = 989 TFLOPS。计算时间 = 70.4T / 989T ≈ 71ms。实际可能略高由于内存开销。" },
+    "difficulty": "hard"
+  }
+]

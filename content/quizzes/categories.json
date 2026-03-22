@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "triton-basics",
+    "order": 1,
+    "icon": "⚡",
+    "title": { "en-US": "Triton Basics", "zh-CN": "Triton 基础" },
+    "description": { "en-US": "Core Triton concepts: @triton.jit, program_id, tl.arange, tl.constexpr, kernel launching", "zh-CN": "Triton 核心概念：@triton.jit、program_id、tl.arange、tl.constexpr、内核启动" }
+  },
+  {
+    "slug": "triton-memory",
+    "order": 2,
+    "icon": "💾",
+    "title": { "en-US": "Triton Memory Operations", "zh-CN": "Triton 内存操作" },
+    "description": { "en-US": "tl.load, tl.store, masking, strides, 2D access patterns, memory coalescing", "zh-CN": "tl.load、tl.store、掩码、步长、二维访问模式、内存合并" }
+  },
+  {
+    "slug": "triton-block-reductions",
+    "order": 3,
+    "icon": "🧮",
+    "title": { "en-US": "Block Programming & Reductions", "zh-CN": "块编程与归约" },
+    "description": { "en-US": "tl.sum, tl.max, tl.min, tl.dot, tl.where, tl.trans, reduction patterns", "zh-CN": "tl.sum、tl.max、tl.min、tl.dot、tl.where、tl.trans、归约模式" }
+  },
+  {
+    "slug": "triton-autotuning",
+    "order": 4,
+    "icon": "🔧",
+    "title": { "en-US": "Triton Auto-Tuning", "zh-CN": "Triton 自动调优" },
+    "description": { "en-US": "@triton.autotune, num_warps, num_stages, triton.Config, performance tuning", "zh-CN": "@triton.autotune、num_warps、num_stages、triton.Config、性能调优" }
+  },
+  {
+    "slug": "gpu-architecture",
+    "order": 5,
+    "icon": "🖥️",
+    "title": { "en-US": "GPU Architecture", "zh-CN": "GPU 架构" },
+    "description": { "en-US": "Warps, SMs, shared memory, L1/L2 cache, registers, occupancy, memory bandwidth", "zh-CN": "Warp、SM、共享内存、L1/L2 缓存、寄存器、占用率、内存带宽" }
+  },
+  {
+    "slug": "cuda-fundamentals",
+    "order": 6,
+    "icon": "🔥",
+    "title": { "en-US": "CUDA Fundamentals", "zh-CN": "CUDA 基础" },
+    "description": { "en-US": "Threads, blocks, grids, memory hierarchy, synchronization, coalesced access", "zh-CN": "线程、线程块、网格、内存层次、同步机制、合并访问" }
+  },
+  {
+    "slug": "distributed-training",
+    "order": 7,
+    "icon": "🌐",
+    "title": { "en-US": "Distributed Training", "zh-CN": "分布式训练" },
+    "description": { "en-US": "DDP, FSDP, tensor parallelism, pipeline parallelism, ZeRO, collective ops", "zh-CN": "DDP、FSDP、张量并行、流水线并行、ZeRO、集合通信" }
+  },
+  {
+    "slug": "inference-optimization",
+    "order": 8,
+    "icon": "🚀",
+    "title": { "en-US": "Inference Optimization", "zh-CN": "推理优化" },
+    "description": { "en-US": "Quantization, KV-cache, continuous batching, speculative decoding, kernel fusion", "zh-CN": "量化、KV 缓存、连续批处理、投机解码、算子融合" }
+  },
+  {
+    "slug": "transformer-architecture",
+    "order": 9,
+    "icon": "🤖",
+    "title": { "en-US": "Transformer Architecture", "zh-CN": "Transformer 架构" },
+    "description": { "en-US": "Self-attention, MHA, MQA, GQA, FFN, LayerNorm, RoPE, Flash Attention", "zh-CN": "自注意力、MHA、MQA、GQA、FFN、LayerNorm、RoPE、Flash Attention" }
+  },
+  {
+    "slug": "memory-optimization",
+    "order": 10,
+    "icon": "📊",
+    "title": { "en-US": "Memory Optimization", "zh-CN": "显存优化" },
+    "description": { "en-US": "Gradient checkpointing, mixed precision, activation recomputation, CPU offloading", "zh-CN": "梯度检查点、混合精度、激活重计算、CPU 卸载" }
+  },
+  {
+    "slug": "moe-architecture",
+    "order": 11,
+    "icon": "🧩",
+    "title": { "en-US": "MoE Architecture & Routing", "zh-CN": "MoE 架构与路由" },
+    "description": { "en-US": "Sparse routing, Top-K gating, expert hotspot, load balancing, Token Dropping, Grouped GEMM, capacity factor", "zh-CN": "稀疏路由、Top-K 门控、专家热点、负载均衡、Token Dropping、Grouped GEMM、容量因子" }
+  },
+  {
+    "slug": "moe-communication",
+    "order": 12,
+    "icon": "📡",
+    "title": { "en-US": "MoE Communication & Distributed", "zh-CN": "MoE 通信与分布式" },
+    "description": { "en-US": "Expert Parallelism, All-to-All vs AllReduce, dispatch-combine, fine-grained experts, L2 cache, memory-bound decode", "zh-CN": "专家并行、All-to-All vs AllReduce、dispatch-combine、细粒度专家、L2 缓存、内存受限解码" }
+  },
+  {
+    "slug": "moe-engineering",
+    "order": 13,
+    "icon": "🔬",
+    "title": { "en-US": "MoE Engineering & Optimization", "zh-CN": "MoE 工程与优化" },
+    "description": { "en-US": "SGLang/vLLM caching, W4A8 quantization, gate precision, expert offloading, LoRA+MoE buffer management, Triton kernel design", "zh-CN": "SGLang/vLLM 缓存、W4A8 量化、门控精度、专家卸载、LoRA+MoE 缓冲区管理、Triton 内核设计" }
+  },
+  {
+    "slug": "moe-sglang-practice",
+    "order": 14,
+    "icon": "🏗️",
+    "title": { "en-US": "MoE in SGLang Production", "zh-CN": "SGLang 生产级 MoE" },
+    "description": { "en-US": "DeepEP dispatcher, TBO overlap, EPLB load balancing, router kernels, quantization strategies, deployment patterns", "zh-CN": "DeepEP 调度器、TBO 重叠、EPLB 负载均衡、路由器内核、量化策略、部署模式" }
+  },
+  {
+    "slug": "transformer-computation",
+    "order": 15,
+    "icon": "📊",
+    "title": { "en-US": "Transformer Computation Analysis", "zh-CN": "Transformer 计算分析" },
+    "description": { "en-US": "FLOPs, memory bandwidth, roofline model, optimization strategies", "zh-CN": "FLOPs、内存带宽、roofline 模型、优化策略" }
+  },
+  {
+    "slug": "mla-theory",
+    "order": 16,
+    "icon": "🧠",
+    "title": { "en-US": "MLA Theory", "zh-CN": "MLA 理论" },
+    "description": { "en-US": "Latent compression, decoupled RoPE, QKV reconstruction, memory efficiency", "zh-CN": "潜在压缩、解耦 RoPE、QKV 重构、内存效率" }
+  },
+  {
+    "slug": "mla-sglang-practice",
+    "order": 17,
+    "icon": "🏗️",
+    "title": { "en-US": "MLA in SGLang Production", "zh-CN": "SGLang 生产级 MLA" },
+    "description": { "en-US": "Fused kernels, PagedAttention, speculative decoding, DeepSeek deployment", "zh-CN": "融合内核、PagedAttention、推测解码、DeepSeek 部署" }
+  },
+  {
+    "slug": "bank-conflict-optimization",
+    "order": 18,
+    "icon": "⚡",
+    "title": { "en-US": "Bank Conflict Optimization", "zh-CN": "Bank Conflict 优化" },
+    "description": { "en-US": "GPU shared memory banks, conflict detection, padding, swizzle, vectorization, performance optimization", "zh-CN": "GPU 共享内存银行、冲突检测、padding、swizzle、向量化、性能优化" }
+  }
+]

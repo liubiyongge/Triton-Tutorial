@@ -2,7 +2,8 @@
   "nav": {
     "home": "首页",
     "tutorials": "教程",
-    "practice": "实战"
+    "practice": "实战",
+    "quiz": "测验"
   },
   "home": {
     "hero_title": "学习 Triton GPU 编程",
@@ -11,6 +12,7 @@
     "try_practice": "开始实战",
     "tutorials_section": "教程章节",
     "practice_section": "实战题目",
+    "quiz_section": "知识测验",
     "view_all": "查看全部"
   },
   "tutorial": {
@@ -43,6 +45,30 @@
     "status_compiling": "正在编译内核...",
     "gpu_busy": "GPU 繁忙，请稍候...",
     "time_ms": "耗时: {ms}ms"
+  },
+  "quiz": {
+    "title": "知识测验",
+    "subtitle": "测试你对 Triton、GPU 架构和 AI 基础设施的掌握程度",
+    "start": "开始测验",
+    "questions_count": "{count} 道题",
+    "question_of": "第 {current} 题 / 共 {total} 题",
+    "answered": "已答 {count} 题",
+    "select_answer": "请选择答案",
+    "next": "下一题",
+    "prev": "上一题",
+    "submit": "提交测验",
+    "score": "你的分数",
+    "correct": "正确",
+    "incorrect": "错误",
+    "explanation": "解析",
+    "your_answer": "你的答案",
+    "correct_answer": "正确答案",
+    "retake": "重新测验",
+    "back_to_list": "返回测验列表",
+    "not_answered": "未作答",
+    "excellent": "太棒了！",
+    "good": "做得不错！",
+    "keep_learning": "继续加油！"
   },
   "common": {
     "loading": "加载中...",

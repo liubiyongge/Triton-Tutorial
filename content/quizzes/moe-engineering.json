@@ -1,0 +1,230 @@
+[
+  {
+    "id": "moe-eng-001",
+    "question": {
+      "en-US": "In SGLang's Radix Cache, is it safe to reuse KV cache for MoE models when two prompts share the same prefix?",
+      "zh-CN": "在 SGLang 的 Radix Cache 中，当两个提示共享相同前缀时，复用 MoE 模型的 KV 缓存是否安全？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "No — different expert paths produce different KV values, so reuse is always incorrect", "zh-CN": "不安全——不同的专家路径产生不同的 KV 值，所以复用总是错误的" } },
+      { "key": "B", "text": { "en-US": "Yes — KV cache stores attention states computed before the MoE layer, so expert routing doesn't affect KV values", "zh-CN": "安全——KV 缓存存储的是 MoE 层之前计算的注意力状态，专家路由不影响 KV 值" } },
+      { "key": "C", "text": { "en-US": "Only safe if all experts produce identical outputs", "zh-CN": "仅当所有专家产生相同输出时才安全" } },
+      { "key": "D", "text": { "en-US": "Safe only if the temperature parameter is set to 0", "zh-CN": "仅当温度参数设为 0 时才安全" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "In standard Transformer architecture, the attention block (which produces KV cache) runs before the MoE FFN block. Therefore, for a shared prefix, the attention computation is identical regardless of downstream expert routing. The KV cache can be safely reused. However, hidden states after the MoE layer may differ.",
+      "zh-CN": "在标准 Transformer 架构中，注意力块（产生 KV 缓存）在 MoE FFN 块之前运行。因此，对于共享前缀，注意力计算与下游专家路由无关，是相同的。KV 缓存可以安全复用。但是，MoE 层之后的隐藏状态可能不同。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-eng-002",
+    "question": {
+      "en-US": "When quantizing an MoE model to W4A8, should the gating network (router) be quantized?",
+      "zh-CN": "将 MoE 模型量化为 W4A8 时，门控网络（路由器）应该被量化吗？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Yes — the gate is a small linear layer, so quantization saves memory with negligible impact", "zh-CN": "应该——门控是一个小线性层，量化节省内存且影响可忽略" } },
+      { "key": "B", "text": { "en-US": "No — small precision errors in gate scores can flip Top-K selections, causing completely different computation paths", "zh-CN": "不应该——门控分数的微小精度误差可能翻转 Top-K 选择，导致完全不同的计算路径" } },
+      { "key": "C", "text": { "en-US": "Yes, but only to INT8, not INT4", "zh-CN": "应该，但只量化到 INT8，不是 INT4" } },
+      { "key": "D", "text": { "en-US": "The gate must always use FP32 regardless of other components", "zh-CN": "无论其他组件如何，门控必须始终使用 FP32" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The gating network's output determines which experts are activated. Unlike FFN weights where small errors cause small output errors, a tiny error in gate scores can flip which expert is selected (e.g., expert scores 0.301 vs 0.299 becoming 0.300 vs 0.300). This causes a completely different computation path. The gate should stay in FP16/BF16.",
+      "zh-CN": "门控网络的输出决定哪些专家被激活。与 FFN 权重中小误差导致小输出误差不同，门控分数中的微小误差可能翻转专家选择（如专家分数 0.301 vs 0.299 变成 0.300 vs 0.300）。这导致完全不同的计算路径。门控应保持 FP16/BF16。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-eng-003",
+    "question": {
+      "en-US": "For MoE expert weight quantization, what scaling factor strategy best handles experts with weight outliers?",
+      "zh-CN": "对于 MoE 专家权重量化，什么缩放因子策略最能处理有权重异常值的专家？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Per-tensor: one scale factor per entire weight matrix", "zh-CN": "Per-tensor：每个完整权重矩阵一个缩放因子" } },
+      { "key": "B", "text": { "en-US": "Per-channel: one scale factor per output channel", "zh-CN": "Per-channel：每个输出通道一个缩放因子" } },
+      { "key": "C", "text": { "en-US": "Mixed strategy: per-channel for normal experts, per-block for outlier experts", "zh-CN": "混合策略：正常专家用 per-channel，异常专家用 per-block" } },
+      { "key": "D", "text": { "en-US": "No scaling — use symmetric quantization for all experts uniformly", "zh-CN": "不缩放——对所有专家统一使用对称量化" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "A mixed strategy is optimal: most experts have well-behaved weight distributions and per-channel scaling is sufficient. But some experts develop outlier weights (values 10-100x larger than median). For these, per-block scaling (e.g., 128×128 blocks) captures local dynamic range without destroying precision. This approach profiles each expert to choose the appropriate strategy.",
+      "zh-CN": "混合策略是最优的：大多数专家的权重分布良好，per-channel 缩放就足够了。但某些专家会产生异常权重（值比中位数大 10-100 倍）。对于这些，per-block 缩放（如 128×128 块）捕获局部动态范围而不破坏精度。这种方法对每个专家进行分析以选择合适的策略。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-eng-004",
+    "question": {
+      "en-US": "How should a unified buffer manager handle both LoRA adapters and MoE expert weights in memory?",
+      "zh-CN": "统一的缓冲区管理器应如何在内存中同时管理 LoRA 适配器和 MoE 专家权重？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Use separate memory pools — they have incompatible access patterns", "zh-CN": "使用独立的内存池——它们有不兼容的访问模式" } },
+      { "key": "B", "text": { "en-US": "Pre-allocate all memory at startup since both are static", "zh-CN": "在启动时预分配所有内存，因为两者都是静态的" } },
+      { "key": "C", "text": { "en-US": "A pool with fixed blocks for always-resident expert weights and dynamic blocks for per-request LoRA adapters and activation buffers", "zh-CN": "一个内存池，固定块用于常驻专家权重，动态块用于按请求的 LoRA 适配器和激活缓冲区" } },
+      { "key": "D", "text": { "en-US": "Offload all LoRA weights to CPU and only keep MoE weights on GPU", "zh-CN": "将所有 LoRA 权重卸载到 CPU，仅在 GPU 上保留 MoE 权重" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "Expert weights are always resident (static but randomly accessed). LoRA adapters are per-request (loaded when a request arrives, freed when it completes). Activation buffers vary per layer. A unified pool with: (1) reserved region for expert weights, (2) dynamic allocation zone for LoRA and activations, (3) a LRU policy for LoRA when memory is tight — provides the best balance.",
+      "zh-CN": "专家权重始终常驻（静态但随机访问）。LoRA 适配器是按请求的（请求到达时加载，完成时释放）。激活缓冲区每层不同。统一内存池：(1) 专家权重的保留区域，(2) LoRA 和激活值的动态分配区域，(3) 内存紧张时 LoRA 的 LRU 策略——提供最佳平衡。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-eng-005",
+    "question": {
+      "en-US": "What is the main challenge when using vLLM/SGLang to serve MoE models with continuous batching?",
+      "zh-CN": "使用 vLLM/SGLang 以连续批处理方式服务 MoE 模型时的主要挑战是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Continuous batching is not supported for MoE models at all", "zh-CN": "连续批处理完全不支持 MoE 模型" } },
+      { "key": "B", "text": { "en-US": "Different requests in the same batch may route to different experts, creating imbalanced workloads per expert", "zh-CN": "同一批次中的不同请求可能路由到不同专家，造成每个专家的工作负载不均衡" } },
+      { "key": "C", "text": { "en-US": "MoE models require separate batches for each expert, defeating the purpose of continuous batching", "zh-CN": "MoE 模型需要为每个专家单独批处理，违背了连续批处理的目的" } },
+      { "key": "D", "text": { "en-US": "The PagedAttention algorithm does not work with MoE's sparse computation", "zh-CN": "PagedAttention 算法不适用于 MoE 的稀疏计算" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "In continuous batching, requests at different stages (prefill vs decode, different sequence lengths) are batched together. With MoE, each request's tokens may route to completely different experts. This makes per-expert batch sizes wildly variable within a single forward pass, requiring dynamic workload management and Grouped GEMM to handle efficiently.",
+      "zh-CN": "在连续批处理中，处于不同阶段（预填充 vs 解码，不同序列长度）的请求被批处理在一起。使用 MoE 时，每个请求的 Token 可能路由到完全不同的专家。这使得单次前向传播中每个专家的批次大小变化很大，需要动态工作负载管理和 Grouped GEMM 来高效处理。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-eng-006",
+    "question": {
+      "en-US": "What optimization can help reduce MoE decode latency by predicting expert activation?",
+      "zh-CN": "什么优化可以通过预测专家激活来帮助减少 MoE 解码延迟？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Speculative expert prefetching: predict which experts will be needed and load their weights early", "zh-CN": "推测性专家预取：预测哪些专家将被需要并提前加载其权重" } },
+      { "key": "B", "text": { "en-US": "Keep all expert weights in L2 cache permanently", "zh-CN": "将所有专家权重永久保存在 L2 缓存中" } },
+      { "key": "C", "text": { "en-US": "Use only Top-1 routing to minimize weight loading", "zh-CN": "仅使用 Top-1 路由以最小化权重加载" } },
+      { "key": "D", "text": { "en-US": "Run all experts in parallel and discard unused results", "zh-CN": "并行运行所有专家并丢弃未使用的结果" } }
+    ],
+    "answer": "A",
+    "explanation": {
+      "en-US": "Speculative prefetching uses patterns from previous tokens to predict which experts will be activated next. While the current layer computes, the system pre-loads predicted expert weights into faster memory (shared memory or L2 cache). This overlaps memory latency with compute, similar to hardware prefetching in CPUs but implemented in software for MoE's unpredictable patterns.",
+      "zh-CN": "推测性预取利用前几个 Token 的模式来预测下一步将激活哪些专家。当前层计算时，系统将预测的专家权重预加载到更快的内存（共享内存或 L2 缓存）。这将内存延迟与计算重叠，类似于 CPU 中的硬件预取，但为 MoE 不可预测的模式以软件方式实现。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-eng-007",
+    "question": {
+      "en-US": "Why is per-tensor quantization particularly bad for MoE expert weights?",
+      "zh-CN": "为什么 per-tensor 量化对 MoE 专家权重特别不好？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "MoE weights are too large for a single scaling factor to represent", "zh-CN": "MoE 权重太大，无法用单个缩放因子表示" } },
+      { "key": "B", "text": { "en-US": "If any channel has outlier values, the single scale factor must accommodate them, compressing the dynamic range for all other values", "zh-CN": "如果任何通道有异常值，单个缩放因子必须适应它们，压缩所有其他值的动态范围" } },
+      { "key": "C", "text": { "en-US": "Per-tensor quantization requires FP32 computation which is too slow", "zh-CN": "Per-tensor 量化需要 FP32 计算，太慢" } },
+      { "key": "D", "text": { "en-US": "MoE models do not support symmetric quantization", "zh-CN": "MoE 模型不支持对称量化" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "With per-tensor scaling, one outlier value (e.g., 100x the median) forces the scale factor to be very large. This means all normal values get quantized into a tiny fraction of the available INT4 range, losing significant precision. Per-channel or per-block scaling localizes the impact: the outlier channel gets its own scale factor, leaving other channels unaffected.",
+      "zh-CN": "使用 per-tensor 缩放，一个异常值（如中位数的 100 倍）迫使缩放因子非常大。这意味着所有正常值被量化到可用 INT4 范围的很小部分，损失显著精度。Per-channel 或 per-block 缩放将影响局部化：异常通道获得自己的缩放因子，其他通道不受影响。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-eng-008",
+    "question": {
+      "en-US": "What is the role of the 'shared expert' in DeepSeek-V3's architecture?",
+      "zh-CN": "在 DeepSeek-V3 的架构中，「共享专家「的作用是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "A backup expert activated when all other experts are overloaded", "zh-CN": "当所有其他专家过载时激活的备用专家" } },
+      { "key": "B", "text": { "en-US": "An expert that processes ALL tokens regardless of routing, capturing common knowledge that all tokens need", "zh-CN": "一个处理所有 Token 的专家，不受路由影响，捕获所有 Token 都需要的通用知识" } },
+      { "key": "C", "text": { "en-US": "An expert whose weights are shared (identical) across all GPUs to save memory", "zh-CN": "一个权重在所有 GPU 间共享（相同）以节省内存的专家" } },
+      { "key": "D", "text": { "en-US": "The gating network itself, since it is shared by all tokens", "zh-CN": "门控网络本身，因为它被所有 Token 共享" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "DeepSeek-V3 uses shared experts (also called 'always-on experts') that process every token in addition to the routed experts. They capture common, broadly-useful features (like basic language understanding) that every token needs, while the routed experts specialize in domain-specific knowledge. Output = shared_expert(x) + sum(routed_experts(x)).",
+      "zh-CN": "DeepSeek-V3 使用共享专家（也称「始终在线专家「），它们在路由专家之外处理每个 Token。它们捕获每个 Token 都需要的通用、广泛有用的特征（如基本语言理解），而路由专家专注于领域特定知识。输出 = shared_expert(x) + sum(routed_experts(x))。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-eng-009",
+    "question": {
+      "en-US": "When implementing MoE in Triton, what is the primary challenge with the 'permute-compute-unpermute' pattern?",
+      "zh-CN": "在 Triton 中实现 MoE 时，'permute-compute-unpermute' 模式的主要挑战是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Permutation requires sorting, which is not supported in Triton", "zh-CN": "排列需要排序，而 Triton 不支持排序" } },
+      { "key": "B", "text": { "en-US": "The permute and unpermute steps involve scatter/gather operations with irregular access patterns that reduce memory throughput", "zh-CN": "permute 和 unpermute 步骤涉及不规则访问模式的 scatter/gather 操作，降低内存吞吐量" } },
+      { "key": "C", "text": { "en-US": "Triton cannot handle dynamic tensor shapes at all", "zh-CN": "Triton 完全无法处理动态张量形状" } },
+      { "key": "D", "text": { "en-US": "The pattern only works for Top-1 routing, not Top-K", "zh-CN": "该模式仅适用于 Top-1 路由，不适用于 Top-K" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The MoE forward pass is: (1) Permute: reorder tokens so each expert's tokens are contiguous. (2) Compute: run each expert's FFN. (3) Unpermute: reorder results back to original token order. Steps 1 and 3 involve scatter/gather with routing-determined indices—irregular access patterns that are not coalesced, reducing HBM bandwidth utilization.",
+      "zh-CN": "MoE 前向传播是：(1) Permute：重新排列 Token 使每个专家的 Token 连续。(2) Compute：运行每个专家的 FFN。(3) Unpermute：将结果重新排列回原始 Token 顺序。步骤 1 和 3 涉及路由确定的索引的 scatter/gather——不规则的访问模式不是合并的，降低 HBM 带宽利用率。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-eng-010",
+    "question": {
+      "en-US": "What is 'expert offloading' and when would you use it for MoE inference?",
+      "zh-CN": "什么是「专家卸载「，什么时候在 MoE 推理中使用它？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Moving inactive expert weights to CPU/NVMe and loading them on-demand when routing selects them", "zh-CN": "将不活跃的专家权重移到 CPU/NVMe，当路由选择它们时按需加载" } },
+      { "key": "B", "text": { "en-US": "Distributing expert computation to CPU cores to free GPU for attention", "zh-CN": "将专家计算分配给 CPU 核心以释放 GPU 用于注意力计算" } },
+      { "key": "C", "text": { "en-US": "Permanently removing rarely-used experts from the model", "zh-CN": "永久从模型中移除很少使用的专家" } },
+      { "key": "D", "text": { "en-US": "Compressing expert weights into the GPU's L2 cache", "zh-CN": "将专家权重压缩到 GPU 的 L2 缓存中" } }
+    ],
+    "answer": "A",
+    "explanation": {
+      "en-US": "Expert offloading keeps only frequently-used experts in GPU HBM while storing others on CPU DRAM or NVMe. When routing selects an offloaded expert, its weights are loaded to GPU on-demand. This enables running models with hundreds of experts on limited GPU memory, at the cost of increased latency for rarely-activated experts.",
+      "zh-CN": "专家卸载仅将常用专家保留在 GPU HBM 中，将其他专家存储在 CPU DRAM 或 NVMe 上。当路由选择一个被卸载的专家时，其权重按需加载到 GPU。这使得在有限的 GPU 内存上运行拥有数百个专家的模型成为可能，代价是较少激活的专家延迟增加。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-eng-011",
+    "question": {
+      "en-US": "In the context of MoE inference, what is 'expert-level pipeline parallelism'?",
+      "zh-CN": "在 MoE 推理的上下文中，什么是「专家级流水线并行「？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Running different experts of the same layer sequentially in a pipeline to reduce memory usage", "zh-CN": "将同一层的不同专家按顺序在流水线中运行以减少内存使用" } },
+      { "key": "B", "text": { "en-US": "Pipelining multiple MoE layers across GPUs, similar to standard pipeline parallelism", "zh-CN": "将多个 MoE 层跨 GPU 流水线化，类似于标准流水线并行" } },
+      { "key": "C", "text": { "en-US": "Overlapping the computation of different experts within the same layer by pipelining their GEMM operations with data transfers", "zh-CN": "通过将 GEMM 操作与数据传输流水线化，重叠同一层内不同专家的计算" } },
+      { "key": "D", "text": { "en-US": "Training each expert independently and combining them in a pipeline", "zh-CN": "独立训练每个专家并在流水线中组合它们" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "Expert-level pipelining overlaps operations within a single MoE layer: while Expert A's GEMM runs on one SM, Expert B's weight data is being fetched from HBM, and Expert C's results are being written back. This fine-grained pipelining maximizes GPU utilization by keeping all hardware units busy simultaneously.",
+      "zh-CN": "专家级流水线在单个 MoE 层内重叠操作：当专家 A 的 GEMM 在一个 SM 上运行时，专家 B 的权重数据正从 HBM 获取，专家 C 的结果正在写回。这种细粒度流水线化通过同时保持所有硬件单元忙碌来最大化 GPU 利用率。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-eng-012",
+    "question": {
+      "en-US": "What is the 'auxiliary-loss-free' load balancing approach used in DeepSeek-V3?",
+      "zh-CN": "DeepSeek-V3 中使用的「无辅助损失「负载均衡方法是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Removing all load balancing and relying purely on random routing", "zh-CN": "移除所有负载均衡，完全依赖随机路由" } },
+      { "key": "B", "text": { "en-US": "Using a per-expert bias term that is dynamically adjusted based on usage statistics, without adding an extra loss term to the training objective", "zh-CN": "使用基于使用统计动态调整的每专家偏置项，而不向训练目标添加额外的损失项" } },
+      { "key": "C", "text": { "en-US": "Fixing expert assignments at initialization and never changing them", "zh-CN": "在初始化时固定专家分配，永不改变" } },
+      { "key": "D", "text": { "en-US": "Using dropout on the routing network to force random expert selection", "zh-CN": "在路由网络上使用 dropout 来强制随机专家选择" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Traditional auxiliary loss adds a penalty term to the training loss, which can conflict with the main task objective and require careful tuning. DeepSeek-V3's approach maintains a running average of each expert's load and adds a small bias to underloaded experts' gate scores. This bias is updated outside the gradient computation—it balances load without interfering with the loss landscape.",
+      "zh-CN": "传统辅助损失向训练损失添加惩罚项，这可能与主任务目标冲突并需要仔细调整。DeepSeek-V3 的方法维护每个专家负载的运行平均值，并向负载不足的专家门控分数添加小偏置。这个偏置在梯度计算之外更新——它平衡负载而不干扰损失景观。"
+    },
+    "difficulty": "hard"
+  }
+]

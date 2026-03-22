@@ -1,0 +1,230 @@
+[
+  {
+    "id": "moe-sglang-001",
+    "question": {
+      "en-US": "In SGLang's MoE architecture, what is the purpose of the dispatch-combine pattern?",
+      "zh-CN": "在 SGLang 的 MoE 架构中，dispatch-combine 模式的目的是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "To compress expert weights for storage efficiency", "zh-CN": "压缩专家权重以提高存储效率" } },
+      { "key": "B", "text": { "en-US": "To scatter tokens to expert owners via All-to-All, then gather and reduce expert outputs", "zh-CN": "通过 All-to-All 将 Token 分散到专家所有者，然后收集和归约专家输出" } },
+      { "key": "C", "text": { "en-US": "To pipeline expert computation across multiple layers", "zh-CN": "在多个层之间流水线化专家计算" } },
+      { "key": "D", "text": { "en-US": "To balance expert loads by dynamically redistributing tokens", "zh-CN": "通过动态重新分配 Token 来平衡专家负载" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "The dispatch-combine pattern is fundamental to Expert Parallelism: (1) Dispatch: All-to-All scatters tokens to the GPUs hosting their assigned experts. (2) Expert computation: Each GPU runs its local experts on received tokens. (3) Combine: All-to-All gathers outputs back to original token owners and reduces across top-k experts. This two-phase communication enables distributed MoE inference.",
+      "zh-CN": "dispatch-combine 模式是专家并行的基础：(1) Dispatch：All-to-All 将 Token 分散到托管其分配专家的 GPU。(2) 专家计算：每个 GPU 对收到的 Token 运行本地专家。(3) Combine：All-to-All 将输出收集回原始 Token 所有者并在 top-k 专家间归约。这种两阶段通信实现分布式 MoE 推理。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-sglang-002",
+    "question": {
+      "en-US": "What is Two-Batch Overlap (TBO) in SGLang's MoE implementation?",
+      "zh-CN": "SGLang MoE 实现中的双批次重叠（TBO）是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Overlapping two MoE layers' computation to improve throughput", "zh-CN": "重叠两个 MoE 层的计算以提高吞吐量" } },
+      { "key": "B", "text": { "en-US": "Splitting a batch into two micro-batches and overlapping attention compute with MoE dispatch/combine communication", "zh-CN": "将批次分成两个微批次，重叠注意力计算与 MoE dispatch/combine 通信" } },
+      { "key": "C", "text": { "en-US": "Running two different MoE models in parallel for ensemble inference", "zh-CN": "并行运行两个不同的 MoE 模型进行集成推理" } },
+      { "key": "D", "text": { "en-US": "Overlapping weight loading with computation for large experts", "zh-CN": "重叠权重加载与大型专家的计算" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "TBO splits the batch into two micro-batches and uses separate CUDA streams to overlap: Stream 0 runs attention computation for micro-batch 1, while Stream 1 runs MoE dispatch/combine communication for micro-batch 1. This hides communication latency behind computation, achieving 1.5-2x throughput improvement.",
+      "zh-CN": "TBO 将批次分成两个微批次，使用独立的 CUDA Stream 重叠：Stream 0 运行微批次 1 的注意力计算，而 Stream 1 运行微批次 1 的 MoE dispatch/combine 通信。这将通信延迟隐藏在计算之后，实现 1.5-2 倍吞吐量提升。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-sglang-003",
+    "question": {
+      "en-US": "Why should the router/gate network NOT be quantized in MoE models?",
+      "zh-CN": "为什么在 MoE 模型中不应该量化路由器/门控网络？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Quantized routers are incompatible with Triton kernels", "zh-CN": "量化的路由器与 Triton 内核不兼容" } },
+      { "key": "B", "text": { "en-US": "The router is too small to benefit from quantization", "zh-CN": "路由器太小，无法从量化中受益" } },
+      { "key": "C", "text": { "en-US": "Small precision errors in router logits can flip Top-K selections, causing completely different computation paths", "zh-CN": "路由器 logits 中的微小精度误差可能翻转 Top-K 选择，导致完全不同的计算路径" } },
+      { "key": "D", "text": { "en-US": "Quantized routers require FP32 computation which is slower", "zh-CN": "量化的路由器需要更慢的 FP32 计算" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "Unlike FFN weights where small quantization errors cause small output errors, router logits determine which experts are activated. A tiny error (e.g., expert scores 0.301 vs 0.299 becoming 0.300 vs 0.300 in FP8) can flip which experts are selected, leading to completely different computation paths. The router should stay in FP16/BF16.",
+      "zh-CN": "与 FFN 权重中小量化误差导致小输出误差不同，路由器 logits 决定哪些专家被激活。微小误差（如专家分数 0.301 vs 0.299 在 FP8 中变成 0.300 vs 0.300）可能翻转专家选择，导致完全不同的计算路径。路由器应保持 FP16/BF16。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-sglang-004",
+    "question": {
+      "en-US": "What is DeepEP in SGLang's MoE stack?",
+      "zh-CN": "SGLang MoE 栈中的 DeepEP 是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "A deep learning framework for training MoE models", "zh-CN": "用于训练 MoE 模型的深度学习框架" } },
+      { "key": "B", "text": { "en-US": "A communication library for All-to-All expert dispatch on NVIDIA GPUs", "zh-CN": "NVIDIA GPU 上所有到所有专家调度的通信库" } },
+      { "key": "C", "text": { "en-US": "A quantization method for compressing expert weights", "zh-CN": "压缩专家权重的量化方法" } },
+      { "key": "D", "text": { "en-US": "A kernel fusion technique for MoE computation", "zh-CN": "MoE 计算的内核融合技术" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "DeepEP is a communication library optimized for All-to-All operations in Expert Parallelism. It handles token dispatch (scatter to expert owners) and combine (gather and reduce outputs) efficiently on NVIDIA GPUs with NVLink support. SGLang supports multiple backends: DeepEP, Mooncake (RDMA), NIXL, MORI (AMD), FlashInfer.",
+      "zh-CN": "DeepEP 是为专家并行中的所有到所有操作优化的通信库。它在支持 NVLink 的 NVIDIA GPU 上高效处理 Token dispatch（分散到专家所有者）和 combine（收集和归约输出）。SGLang 支持多种后端：DeepEP、Mooncake（RDMA）、NIXL、MORI（AMD）、FlashInfer。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-sglang-005",
+    "question": {
+      "en-US": "What is EPLB (Expert Load Balancing) in SGLang?",
+      "zh-CN": "SGLang 中的 EPLB（专家负载均衡）是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "A training algorithm that minimizes expert weight variance", "zh-CN": "最小化专家权重方差的训练算法" } },
+      { "key": "B", "text": { "en-US": "A hierarchical expert packing algorithm that balances load across nodes and GPUs with expert replication", "zh-CN": "通过专家副本在节点和 GPU 间平衡负载的分层专家打包算法" } },
+      { "key": "C", "text": { "en-US": "A load balancing loss function added to the training objective", "zh-CN": "添加到训练目标的负载均衡损失函数" } },
+      { "key": "D", "text": { "en-US": "A dynamic token dropping mechanism for overloaded experts", "zh-CN": "过载专家的动态 Token 丢弃机制" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "EPLB (adapted from DeepSeek) uses a three-stage hierarchical optimization: (1) Node assignment - pack experts to nodes to minimize max load, (2) Intra-node replication - create redundant copies of hot experts, (3) GPU assignment - map physical experts to specific GPUs. It also uses correction bias updated outside gradient descent for dynamic balancing.",
+      "zh-CN": "EPLB（源自 DeepSeek）使用三阶段分层优化：(1) 节点分配 - 打包专家到节点以最小化最大负载，(2) 节点内复制 - 创建热点专家的冗余副本，(3) GPU 分配 - 将物理专家映射到特定 GPU。它还使用在梯度下降之外更新的校正偏置进行动态平衡。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-sglang-006",
+    "question": {
+      "en-US": "Which MoE runner backend is recommended for Hopper (H100/H200) GPUs?",
+      "zh-CN": "对于 Hopper (H100/H200) GPU，推荐哪种 MoE runner 后端？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Triton", "zh-CN": "Triton" } },
+      { "key": "B", "text": { "en-US": "CUTLASS", "zh-CN": "CUTLASS" } },
+      { "key": "C", "text": { "en-US": "DeepGEMM", "zh-CN": "DeepGEMM" } },
+      { "key": "D", "text": { "en-US": "FlashInfer", "zh-CN": "FlashInfer" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "DeepGEMM is recommended for Hopper GPUs because it provides TensorCore-optimized grouped GEMM with native FP8 support. It offers both contiguous GEMM (for prefill) and masked GEMM (for decode with variable sequence lengths), achieving maximum performance on H100/H200.",
+      "zh-CN": "推荐 DeepGEMM 用于 Hopper GPU，因为它提供 TensorCore 优化的 grouped GEMM，原生支持 FP8。它提供 contiguous GEMM（用于预填充）和 masked GEMM（用于可变序列长度的解码），在 H100/H200 上实现最大性能。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-sglang-007",
+    "question": {
+      "en-US": "What is the role of correction bias in SGLang's load-balanced router?",
+      "zh-CN": "SGLang 负载均衡路由器中校正偏置的作用是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "To improve router accuracy by correcting numerical errors", "zh-CN": "通过校正数值误差提高路由器精度" } },
+      { "key": "B", "text": { "en-US": "To penalize overused experts and boost underused experts, updated outside gradient computation", "zh-CN": "惩罚过度使用的专家并提升使用不足的专家，在梯度计算之外更新" } },
+      { "key": "C", "text": { "en-US": "To stabilize training by adding noise to router logits", "zh-CN": "通过向路由器 logits 添加噪声来稳定训练" } },
+      { "key": "D", "text": { "en-US": "To reduce router memory footprint via weight sharing", "zh-CN": "通过权重共享减少路由器内存占用" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "Correction bias is a learnable per-expert bias that is updated outside the gradient computation (auxiliary-loss-free). It tracks expert usage via exponential moving average and applies a bias proportional to log(target_usage / current_usage). This dynamically steers tokens away from overloaded experts without interfering with the main task loss.",
+      "zh-CN": "校正偏置是可学习的每专家偏置，在梯度计算之外更新（无辅助损失）。它通过指数移动平均跟踪专家使用率，并应用与 log(target_usage / current_usage) 成比例的偏置。这动态地将 Token 从过载专家引导开，而不干扰主任务损失。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-sglang-008",
+    "question": {
+      "en-US": "How does SGLang's RadixCache interact with MoE expert routing?",
+      "zh-CN": "SGLang 的 RadixCache 如何与 MoE 专家路由交互？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "RadixCache caches expert activation paths to avoid recomputation", "zh-CN": "RadixCache 缓存专家激活路径以避免重新计算" } },
+      { "key": "B", "text": { "en-US": "RadixCache is incompatible with MoE and must be disabled", "zh-CN": "RadixCache 与 MoE 不兼容，必须禁用" } },
+      { "key": "C", "text": { "en-US": "RadixCache manages KV cache independently - expert routing doesn't affect KV cache reuse for shared prefixes", "zh-CN": "RadixCache 独立管理 KV 缓存 - 专家路由不影响共享前缀的 KV 缓存复用" } },
+      { "key": "D", "text": { "en-US": "RadixCache stores expert weights for faster access", "zh-CN": "RadixCache 存储专家权重以更快访问" } }
+    ],
+    "answer": "C",
+    "explanation": {
+      "en-US": "RadixCache manages KV cache for attention, which is computed before the MoE layer. Therefore, KV cache is independent of expert routing - shared prefixes have identical KV cache regardless of which experts are activated downstream. RadixCache works transparently with MoE, and expert weights are managed in a separate memory pool.",
+      "zh-CN": "RadixCache 管理注意力的 KV 缓存，它在 MoE 层之前计算。因此，KV 缓存独立于专家路由 - 共享前缀有相同的 KV 缓存，无论下游激活哪些专家。RadixCache 与 MoE 透明工作，专家权重在独立的内存池中管理。"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "moe-sglang-009",
+    "question": {
+      "en-US": "What is the recommended quantization scheme for MoE expert weights in SGLang?",
+      "zh-CN": "SGLang 中 MoE 专家权重的推荐量化方案是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Per-tensor INT8 for all experts uniformly", "zh-CN": "对所有专家统一的 per-tensor INT8" } },
+      { "key": "B", "text": { "en-US": "FP8 blockwise (128×128) with per-block scales for weights and per-token scales for activations", "zh-CN": "FP8 分块（128×128），权重使用每块缩放因子，激活值使用每 Token 缩放因子" } },
+      { "key": "C", "text": { "en-US": "FP4 MXFP for all layers including the router", "zh-CN": "所有层（包括路由器）使用 FP4 MXFP" } },
+      { "key": "D", "text": { "en-US": "No quantization - MoE models are too sensitive to quantization errors", "zh-CN": "不量化 - MoE 模型对量化误差太敏感" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "FP8 blockwise quantization (128×128 blocks) is recommended for MoE expert weights. It uses per-block scales for weights (capturing local dynamic range) and per-token scales for activations. This handles outlier weights better than per-tensor scaling while maintaining good performance on TensorCore GPUs.",
+      "zh-CN": "推荐 FP8 分块量化（128×128 块）用于 MoE 专家权重。它对权重使用每块缩放因子（捕获局部动态范围），对激活值使用每 Token 缩放因子。这比 per-tensor 缩放更好地处理异常权重，同时在 TensorCore GPU 上保持良好性能。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-sglang-010",
+    "question": {
+      "en-US": "What is the key advantage of Grouped GEMM over padding for MoE computation?",
+      "zh-CN": "对于 MoE 计算，Grouped GEMM 相对于 Padding 的关键优势是什么？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Grouped GEMM uses less GPU memory for weight storage", "zh-CN": "Grouped GEMM 使用更少的 GPU 内存存储权重" } },
+      { "key": "B", "text": { "en-US": "Grouped GEMM handles variable token counts per expert without wasting compute on padding zeros", "zh-CN": "Grouped GEMM 处理每个专家可变的 Token 数，不会在填充零上浪费算力" } },
+      { "key": "C", "text": { "en-US": "Grouped GEMM automatically balances expert loads", "zh-CN": "Grouped GEMM 自动平衡专家负载" } },
+      { "key": "D", "text": { "en-US": "Grouped GEMM supports more quantization formats", "zh-CN": "Grouped GEMM 支持更多量化格式" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "In MoE, experts receive vastly different token counts (e.g., 10 vs 500). Padding all to 500 wastes ~98% compute for small experts. Grouped GEMM uses offset-based dispatch to execute multiple differently-sized matrix multiplications in one kernel, with thread blocks dynamically assigned to real work - no padding waste.",
+      "zh-CN": "在 MoE 中，专家收到的 Token 数量差异巨大（如 10 vs 500）。将所有专家 Pad 到 500 会对小专家浪费约 98% 的算力。Grouped GEMM 使用基于偏移量的调度在一个内核中执行多个不同大小的矩阵乘法，线程块动态分配到实际工作 - 没有 Padding 浪费。"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "moe-sglang-011",
+    "question": {
+      "en-US": "How should All-to-All backends be selected in SGLang?",
+      "zh-CN": "在 SGLang 中应如何选择 All-to-All 后端？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "Always use DeepEP for best performance", "zh-CN": "始终使用 DeepEP 获得最佳性能" } },
+      { "key": "B", "text": { "en-US": "Use auto mode to select based on hardware: DeepEP for NVLink, Mooncake for RDMA, MORI for AMD", "zh-CN": "使用 auto 模式基于硬件选择：DeepEP 用于 NVLink，Mooncake 用于 RDMA，MORI 用于 AMD" } },
+      { "key": "C", "text": { "en-US": "Use Triton for all backends for portability", "zh-CN": "所有后端使用 Triton 以实现可移植性" } },
+      { "key": "D", "text": { "en-US": "Manually benchmark each backend for every deployment", "zh-CN": "为每次部署手动基准测试每个后端" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "SGLang supports multiple All-to-All backends optimized for different hardware: DeepEP (NVIDIA with NVLink), Mooncake (RDMA clusters), NIXL (NVIDIA NIXL framework), MORI (AMD ROCm), FlashInfer (FlashInfer library), Ascend FuseEP (Huawei Ascend). Using --moe-a2a-backend auto lets SGLang select the optimal backend based on detected hardware.",
+      "zh-CN": "SGLang 支持针对不同硬件优化的多种 All-to-All 后端：DeepEP（NVIDIA 带 NVLink）、Mooncake（RDMA 集群）、NIXL（NVIDIA NIXL 框架）、MORI（AMD ROCm）、FlashInfer（FlashInfer 库）、Ascend FuseEP（华为 Ascend）。使用 --moe-a2a-backend auto 让 SGLang 根据检测到的硬件选择最优后端。"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "moe-sglang-012",
+    "question": {
+      "en-US": "What is the expected performance improvement from enabling Two-Batch Overlap (TBO) in SGLang?",
+      "zh-CN": "在 SGLang 中启用双批次重叠（TBO）的预期性能提升是多少？"
+    },
+    "options": [
+      { "key": "A", "text": { "en-US": "10-20% throughput improvement", "zh-CN": "10-20% 吞吐量提升" } },
+      { "key": "B", "text": { "en-US": "1.3-1.5x for prefill, 1.5-2.0x for decode", "zh-CN": "预填充 1.3-1.5 倍，解码 1.5-2.0 倍" } },
+      { "key": "C", "text": { "en-US": "5-10x throughput improvement", "zh-CN": "5-10 倍吞吐量提升" } },
+      { "key": "D", "text": { "en-US": "No improvement - TBO only reduces latency", "zh-CN": "没有提升 - TBO 仅减少延迟" } }
+    ],
+    "answer": "B",
+    "explanation": {
+      "en-US": "TBO achieves 1.3-1.5x throughput improvement for prefill workloads and 1.5-2.0x for decode workloads by overlapping attention computation with MoE dispatch/combine communication. The improvement is higher for decode because communication latency is more significant relative to compute time in the decode phase.",
+      "zh-CN": "TBO 通过重叠注意力计算与 MoE dispatch/combine 通信，实现预填充工作负载 1.3-1.5 倍吞吐量提升，解码工作负载 1.5-2.0 倍。解码的提升更高，因为在解码阶段通信延迟相对于计算时间更重要。"
+    },
+    "difficulty": "medium"
+  }
+]

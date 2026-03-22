@@ -1,0 +1,158 @@
+[
+  {
+    "id": "mla-theory-001",
+    "question": { "en-US": "What is the primary motivation for Multi-head Latent Attention (MLA)?", "zh-CN": "多头潜在注意力 (MLA) 的主要动机是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Reduce FLOPs by 10x", "zh-CN": "减少 FLOPs 达 10 倍" } },
+      { "key": "B", "text": { "en-US": "Compress KV cache to enable longer contexts", "zh-CN": "压缩 KV 缓存以实现更长上下文" } },
+      { "key": "C", "text": { "en-US": "Improve model accuracy", "zh-CN": "提高模型精度" } },
+      { "key": "D", "text": { "en-US": "Eliminate need for RoPE", "zh-CN": "消除对 RoPE 的需求" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA addresses the KV cache memory bottleneck by compressing KV into low-dimensional latent vectors, enabling 4-8x longer contexts or batch sizes.", "zh-CN": "MLA 通过将 KV 压缩到低维潜在向量解决 KV 缓存内存瓶颈，实现 4-8 倍更长上下文或批次大小。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "mla-theory-002",
+    "question": { "en-US": "What is the typical compression ratio (r) used in MLA?", "zh-CN": "MLA 中典型的压缩比 (r) 是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "r = 2", "zh-CN": "r = 2" } },
+      { "key": "B", "text": { "en-US": "r = 4-8", "zh-CN": "r = 4-8" } },
+      { "key": "C", "text": { "en-US": "r = 16-32", "zh-CN": "r = 16-32" } },
+      { "key": "D", "text": { "en-US": "r = 1 (no compression)", "zh-CN": "r = 1（无压缩）" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA typically uses compression ratio r=4 for most models, up to r=8 for very large models (>100B params). This provides 4-8x KV cache reduction.", "zh-CN": "MLA 通常对大多数模型使用压缩比 r=4，对超大模型 (>1000 亿参数) 使用 r=8。这提供 4-8 倍 KV 缓存减少。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "mla-theory-003",
+    "question": { "en-US": "How does MLA reconstruct Q, K, V from the latent vector?", "zh-CN": "MLA 如何从潜在向量重构 Q、K、V？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Uses fixed interpolation", "zh-CN": "使用固定插值" } },
+      { "key": "B", "text": { "en-US": "Learned linear reconstruction matrices", "zh-CN": "学习的线性重构矩阵" } },
+      { "key": "C", "text": { "en-US": "Copies from previous layer", "zh-CN": "从前一层复制" } },
+      { "key": "D", "text": { "en-US": "Uses attention to retrieve", "zh-CN": "使用注意力检索" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA uses learned reconstruction matrices W_q_reconstruct, W_k_reconstruct, W_v_reconstruct to project latent vectors back to Q, K, V space.", "zh-CN": "MLA 使用学习的重构矩阵 W_q_reconstruct、W_k_reconstruct、W_v_reconstruct 将潜在向量投影回 Q、K、V 空间。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mla-theory-004",
+    "question": { "en-US": "What is 'decoupled RoPE' in MLA?", "zh-CN": "MLA 中的'解耦 RoPE'是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "RoPE applied before compression", "zh-CN": "压缩前应用 RoPE" } },
+      { "key": "B", "text": { "en-US": "RoPE applied to reconstructed Q/K after latent reconstruction", "zh-CN": "潜在重构后应用于重构的 Q/K 的 RoPE" } },
+      { "key": "C", "text": { "en-US": "RoPE replaced with ALiBi", "zh-CN": "用 ALiBi 替换 RoPE" } },
+      { "key": "D", "text": { "en-US": "RoPE applied only to values", "zh-CN": "RoPE 仅应用于值" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Decoupled RoPE applies rotary embedding to the reconstructed Q and K (shape [B, S, N_h, H_q]) rather than the full hidden state, enabling efficient compression.", "zh-CN": "解耦 RoPE 将旋转嵌入应用于重构的 Q 和 K（形状 [B, S, N_h, H_q]）而非完整隐藏状态，实现高效压缩。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mla-theory-005",
+    "question": { "en-US": "For H=4096, r=4, what is the latent dimension?", "zh-CN": "对于 H=4096, r=4，潜在维度是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "256", "zh-CN": "256" } },
+      { "key": "B", "text": { "en-US": "512", "zh-CN": "512" } },
+      { "key": "C", "text": { "en-US": "1024", "zh-CN": "1024" } },
+      { "key": "D", "text": { "en-US": "2048", "zh-CN": "2048" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "Latent dimension = H / r = 4096 / 4 = 1024. This compressed representation is stored in the KV cache.", "zh-CN": "潜在维度 = H / r = 4096 / 4 = 1024。这个压缩表示存储在 KV 缓存中。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "mla-theory-006",
+    "question": { "en-US": "How does MLA compare to MQA (Multi-Query Attention)?", "zh-CN": "MLA 与 MQA（多查询注意力）相比如何？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "MLA uses fixed sharing, MQA uses learned compression", "zh-CN": "MLA 使用固定共享，MQA 使用学习压缩" } },
+      { "key": "B", "text": { "en-US": "MLA learns optimal compression, MQA has fixed single KV head", "zh-CN": "MLA 学习最优压缩，MQA 有固定单个 KV 头" } },
+      { "key": "C", "text": { "en-US": "They are identical", "zh-CN": "它们相同" } },
+      { "key": "D", "text": { "en-US": "MQA has better quality than MLA", "zh-CN": "MQA 比 MLA 有更好的质量" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MQA uses a single KV head for all queries (fixed sharing). MLA learns optimal compression via latent vectors, maintaining better quality while achieving similar memory savings.", "zh-CN": "MQA 对所有查询使用单个 KV 头（固定共享）。MLA 通过潜在向量学习最优压缩，在实现相似内存节省的同时保持更好的质量。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mla-theory-007",
+    "question": { "en-US": "What is the FLOPs reduction of MLA compared to standard MHA?", "zh-CN": "与标准 MHA 相比，MLA 的 FLOPs 减少是多少？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "No reduction", "zh-CN": "无减少" } },
+      { "key": "B", "text": { "en-US": "~10%", "zh-CN": "~10%" } },
+      { "key": "C", "text": { "en-US": "~19%", "zh-CN": "~19%" } },
+      { "key": "D", "text": { "en-US": "~50%", "zh-CN": "~50%" } }
+    ],
+    "answer": "C",
+    "explanation": { "en-US": "MLA reduces FLOPs by ~19% because compression (0.5×B×S×H²) is cheaper than full QKV projection (2×B×S×H²).", "zh-CN": "MLA 减少约 19% FLOPs，因为压缩 (0.5×B×S×H²) 比完整 QKV 投影 (2×B×S×H²) 更便宜。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "mla-theory-008",
+    "question": { "en-US": "What is multi-token prediction in DeepSeek-V3's MLA extension?", "zh-CN": "DeepSeek-V3 的 MLA 扩展中的多 Token 预测是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Predicting multiple vocabularies simultaneously", "zh-CN": "同时预测多个词表" } },
+      { "key": "B", "text": { "en-US": "Drafting M future tokens in parallel using shared latent", "zh-CN": "使用共享潜在并行起草 M 个未来 Token" } },
+      { "key": "C", "text": { "en-US": "Training on multiple tokens at once", "zh-CN": "一次训练多个 Token" } },
+      { "key": "D", "text": { "en-US": "Compressing multiple tokens together", "zh-CN": "一起压缩多个 Token" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Multi-token prediction drafts M future tokens in parallel using position-specific reconstruction weights, enabling speculative decoding for 2-3x speedup.", "zh-CN": "多 Token 预测使用特定位置的重构权重并行起草 M 个未来 Token，实现推测解码获得 2-3 倍加速。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mla-theory-009",
+    "question": { "en-US": "For a model with S=128K context, how much KV cache memory does MLA save (r=4)?", "zh-CN": "对于 S=128K 上下文的模型，MLA 节省多少 KV 缓存内存 (r=4)？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "2x (50%)", "zh-CN": "2x (50%)" } },
+      { "key": "B", "text": { "en-US": "4x (75%)", "zh-CN": "4x (75%)" } },
+      { "key": "C", "text": { "en-US": "8x (87.5%)", "zh-CN": "8x (87.5%)" } },
+      { "key": "D", "text": { "en-US": "10x (90%)", "zh-CN": "10x (90%)" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA reduces KV cache from 2×N_h×H_q×S to 2×(H/r)×S. For r=4, this is 4x reduction (75% memory saved). For S=128K: 2GB → 512MB.", "zh-CN": "MLA 将 KV 缓存从 2×N_h×H_q×S 减少到 2×(H/r)×S。对于 r=4，这是 4 倍减少（节省 75% 内存）。对于 S=128K：2GB → 512MB。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mla-theory-010",
+    "question": { "en-US": "What is a key training consideration for MLA?", "zh-CN": "MLA 的关键训练考虑是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Use lower learning rate", "zh-CN": "使用更低学习率" } },
+      { "key": "B", "text": { "en-US": "Careful initialization: W_latent orthogonal, W_reconstruct ≈ pseudo-inverse", "zh-CN": "仔细初始化：W_latent 正交，W_reconstruct ≈ 伪逆" } },
+      { "key": "C", "text": { "en-US": "Train compression first, then attention", "zh-CN": "先训练压缩，然后注意力" } },
+      { "key": "D", "text": { "en-US": "Freeze reconstruction weights", "zh-CN": "冻结重构权重" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA requires careful initialization: W_latent should be orthogonal, and W_reconstruct initialized as scaled pseudo-inverse to preserve information flow.", "zh-CN": "MLA 需要仔细初始化：W_latent 应正交，W_reconstruct 初始化为缩放伪逆以保持信息流。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "mla-theory-011",
+    "question": { "en-US": "How does MLA integrate with PagedAttention?", "zh-CN": "MLA 如何与 PagedAttention 集成？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "MLA is incompatible with PagedAttention", "zh-CN": "MLA 与 PagedAttention 不兼容" } },
+      { "key": "B", "text": { "en-US": "Each page stores compressed latent, enabling 4-8x more pages", "zh-CN": "每页存储压缩潜在向量，实现 4-8 倍更多页" } },
+      { "key": "C", "text": { "en-US": "PagedAttention compresses MLA further", "zh-CN": "PagedAttention 进一步压缩 MLA" } },
+      { "key": "D", "text": { "en-US": "They use separate memory pools", "zh-CN": "它们使用独立的内存池" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA stores compressed latent vectors in pages. Since each page is 4x smaller, 4-8x more pages fit in the same memory, enabling longer contexts.", "zh-CN": "MLA 在页中存储压缩潜在向量。由于每页小 4 倍，相同内存容纳 4-8 倍更多页，实现更长上下文。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "mla-theory-012",
+    "question": { "en-US": "When is MLA NOT recommended?", "zh-CN": "何时不推荐使用 MLA？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "For models >100B params", "zh-CN": "对于 >1000 亿参数模型" } },
+      { "key": "B", "text": { "en-US": "For small models (<1B) or short context only (S < 512)", "zh-CN": "对于小模型 (<10 亿) 或仅短上下文 (S < 512)" } },
+      { "key": "C", "text": { "en-US": "For multi-GPU deployment", "zh-CN": "对于多 GPU 部署" } },
+      { "key": "D", "text": { "en-US": "For inference-only workloads", "zh-CN": "对于仅推理工作负载" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "MLA is not recommended for small models (<1B) where compression overhead dominates, or short context (S < 512) where KV cache is not a bottleneck.", "zh-CN": "不建议对小模型 (<10 亿) 压缩开销主导，或短上下文 (S < 512) KV 缓存不是瓶颈时使用 MLA。" },
+    "difficulty": "medium"
+  }
+]

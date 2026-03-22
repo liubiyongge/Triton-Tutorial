@@ -1,0 +1,132 @@
+[
+  {
+    "id": "infer-opt-001",
+    "question": { "en-US": "What is the purpose of a KV-cache in autoregressive LLM inference?", "zh-CN": "自回归 LLM 推理中 KV 缓存的目的是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Caching frequently used vocabulary embeddings", "zh-CN": "缓存常用的词汇嵌入" } },
+      { "key": "B", "text": { "en-US": "Storing previously computed Key and Value tensors to avoid recomputation at each step", "zh-CN": "存储之前计算的 Key 和 Value 张量以避免每步重新计算" } },
+      { "key": "C", "text": { "en-US": "Compressing the model weights for faster loading", "zh-CN": "压缩模型权重以加速加载" } },
+      { "key": "D", "text": { "en-US": "Caching the output tokens for deduplication", "zh-CN": "缓存输出 token 用于去重" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "In autoregressive generation, each new token needs attention over all previous tokens. KV-cache stores the K and V projections of past tokens, so only the new token's K, V need to be computed. This reduces per-step computation from O(n^2) to O(n).", "zh-CN": "在自回归生成中，每个新 token 需要对所有之前的 token 进行注意力计算。KV 缓存存储过去 token 的 K 和 V 投影，因此只需计算新 token 的 K、V。这将每步计算从 O(n^2) 减少到 O(n)。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "infer-opt-002",
+    "question": { "en-US": "What is INT8 quantization?", "zh-CN": "什么是 INT8 量化？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Reducing model precision from FP32/FP16 to 8-bit integers", "zh-CN": "将模型精度从 FP32/FP16 降低到 8 位整数" } },
+      { "key": "B", "text": { "en-US": "Using 8 GPUs for inference", "zh-CN": "使用 8 个 GPU 进行推理" } },
+      { "key": "C", "text": { "en-US": "Splitting each weight into 8 bits of information", "zh-CN": "将每个权重分成 8 位信息" } },
+      { "key": "D", "text": { "en-US": "Running 8 inference passes and averaging", "zh-CN": "运行 8 次推理并取平均" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "INT8 quantization converts FP32 (4 bytes) or FP16 (2 bytes) weights to 8-bit integers (1 byte), reducing memory by 2-4x and enabling faster computation via integer arithmetic. Requires calibration to maintain accuracy.", "zh-CN": "INT8 量化将 FP32（4 字节）或 FP16（2 字节）权重转换为 8 位整数（1 字节），减少 2-4 倍内存并通过整数运算加速计算。需要校准以保持精度。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "infer-opt-003",
+    "question": { "en-US": "What is continuous batching (also called iteration-level batching)?", "zh-CN": "什么是连续批处理（也称为迭代级批处理）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Batching all requests and processing them at once", "zh-CN": "将所有请求批处理并一次性处理" } },
+      { "key": "B", "text": { "en-US": "Inserting new requests into a running batch as old requests finish, avoiding GPU idle time", "zh-CN": "当旧请求完成时将新请求插入运行中的批次，避免 GPU 空闲" } },
+      { "key": "C", "text": { "en-US": "Processing data in a continuous stream without batching", "zh-CN": "以连续流方式处理数据而不批处理" } },
+      { "key": "D", "text": { "en-US": "Increasing batch size continuously during training", "zh-CN": "在训练过程中持续增加批次大小" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Unlike static batching (wait for all sequences to finish), continuous batching dynamically adds/removes sequences at each iteration. Finished sequences free slots for new ones, dramatically improving GPU utilization.", "zh-CN": "与静态批处理（等待所有序列完成）不同，连续批处理在每次迭代中动态添加/移除序列。完成的序列释放位置给新序列，大幅提高 GPU 利用率。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "infer-opt-004",
+    "question": { "en-US": "What is speculative decoding?", "zh-CN": "什么是投机解码？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Using a small draft model to propose tokens, then verifying with the large model in parallel", "zh-CN": "使用小的草稿模型提议 token，然后用大模型并行验证" } },
+      { "key": "B", "text": { "en-US": "Decoding multiple possible outputs and selecting the best one", "zh-CN": "解码多个可能的输出并选择最好的" } },
+      { "key": "C", "text": { "en-US": "Predicting the next N tokens simultaneously", "zh-CN": "同时预测接下来的 N 个 token" } },
+      { "key": "D", "text": { "en-US": "Randomly sampling tokens and correcting errors later", "zh-CN": "随机采样 token 并在之后纠正错误" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Speculative decoding uses a fast draft model to generate N candidate tokens, then the large model verifies all N tokens in a single forward pass. Accepted tokens skip individual decoding steps, achieving 2-3x speedup without quality loss.", "zh-CN": "投机解码使用快速草稿模型生成 N 个候选 token，然后大模型在单次前向传播中验证所有 N 个 token。被接受的 token 跳过单独的解码步骤，在不损失质量的情况下实现 2-3 倍加速。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "infer-opt-005",
+    "question": { "en-US": "What is PagedAttention (used in vLLM)?", "zh-CN": "什么是 PagedAttention（用于 vLLM）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Attention computation split across multiple pages of a document", "zh-CN": "将注意力计算分割到文档的多个页面" } },
+      { "key": "B", "text": { "en-US": "Managing KV-cache memory in non-contiguous pages like an OS virtual memory system", "zh-CN": "像操作系统虚拟内存系统一样以非连续页面管理 KV 缓存内存" } },
+      { "key": "C", "text": { "en-US": "Paging model weights to disk during inference", "zh-CN": "在推理期间将模型权重分页到磁盘" } },
+      { "key": "D", "text": { "en-US": "Computing attention one page of tokens at a time", "zh-CN": "一次计算一页 token 的注意力" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "PagedAttention manages KV-cache in fixed-size non-contiguous blocks (pages), inspired by OS virtual memory. This eliminates memory fragmentation from variable-length sequences, achieving near-zero waste and enabling ~4x higher throughput.", "zh-CN": "PagedAttention 以固定大小的非连续块（页面）管理 KV 缓存，灵感来自操作系统虚拟内存。这消除了可变长度序列的内存碎片，实现近零浪费并提高约 4 倍吞吐量。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "infer-opt-006",
+    "question": { "en-US": "What is the main bottleneck in autoregressive LLM inference?", "zh-CN": "自回归 LLM 推理的主要瓶颈是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Compute-bound matrix multiplications", "zh-CN": "计算密集型矩阵乘法" } },
+      { "key": "B", "text": { "en-US": "Memory bandwidth — loading model weights for each token generation", "zh-CN": "内存带宽 — 每次生成 token 都需加载模型权重" } },
+      { "key": "C", "text": { "en-US": "Network latency between CPU and GPU", "zh-CN": "CPU 和 GPU 之间的网络延迟" } },
+      { "key": "D", "text": { "en-US": "Tokenizer encoding speed", "zh-CN": "分词器编码速度" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "During decode phase, each step generates one token, requiring loading all model weights from HBM for a tiny batch. The arithmetic intensity is very low, making it memory bandwidth-bound. Larger batches help by amortizing weight loading.", "zh-CN": "在解码阶段，每步生成一个 token，需要从 HBM 加载所有模型权重处理极小的批次。算术强度非常低，使其受限于内存带宽。更大的批次通过摊销权重加载来帮助。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "infer-opt-007",
+    "question": { "en-US": "What is GPTQ quantization?", "zh-CN": "什么是 GPTQ 量化？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "A training technique that uses quantized gradients", "zh-CN": "使用量化梯度的训练技术" } },
+      { "key": "B", "text": { "en-US": "A post-training weight quantization method that uses second-order information to minimize error", "zh-CN": "使用二阶信息最小化误差的训练后权重量化方法" } },
+      { "key": "C", "text": { "en-US": "A special GPU instruction set for quantized computation", "zh-CN": "用于量化计算的特殊 GPU 指令集" } },
+      { "key": "D", "text": { "en-US": "A quantized version of the GPT architecture", "zh-CN": "GPT 架构的量化版本" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "GPTQ is a one-shot post-training quantization method that compresses weights to 4/3/2 bits. It uses approximate second-order (Hessian) information to find optimal quantized values, achieving minimal accuracy loss.", "zh-CN": "GPTQ 是一种单次训练后量化方法，将权重压缩到 4/3/2 位。它使用近似二阶（Hessian）信息找到最优量化值，实现最小的精度损失。" },
+    "difficulty": "hard"
+  },
+  {
+    "id": "infer-opt-008",
+    "question": { "en-US": "What is kernel fusion in the context of inference optimization?", "zh-CN": "推理优化中的算子融合是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Merging multiple GPU kernels into fewer kernels to reduce memory traffic and launch overhead", "zh-CN": "将多个 GPU 内核合并为更少的内核以减少内存流量和启动开销" } },
+      { "key": "B", "text": { "en-US": "Combining multiple model architectures into one", "zh-CN": "将多个模型架构合并为一个" } },
+      { "key": "C", "text": { "en-US": "Nuclear fusion-inspired computing technique", "zh-CN": "受核聚变启发的计算技术" } },
+      { "key": "D", "text": { "en-US": "Fusing CPU and GPU computation into one pipeline", "zh-CN": "将 CPU 和 GPU 计算融合为一个流水线" } }
+    ],
+    "answer": "A",
+    "explanation": { "en-US": "Kernel fusion combines multiple operations (e.g., LayerNorm + Linear, or attention score + softmax + value multiplication) into a single GPU kernel. This reduces global memory reads/writes and kernel launch overhead.", "zh-CN": "算子融合将多个操作（如 LayerNorm + Linear，或注意力分数 + softmax + value 乘法）合并为单个 GPU 内核。这减少了全局内存读写和内核启动开销。" },
+    "difficulty": "easy"
+  },
+  {
+    "id": "infer-opt-009",
+    "question": { "en-US": "What is the prefill vs decode distinction in LLM inference?", "zh-CN": "LLM 推理中 prefill 和 decode 的区别是什么？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Prefill loads model weights, decode generates tokens", "zh-CN": "Prefill 加载模型权重，decode 生成 token" } },
+      { "key": "B", "text": { "en-US": "Prefill processes all input tokens in parallel (compute-bound), decode generates tokens one-by-one (memory-bound)", "zh-CN": "Prefill 并行处理所有输入 token（计算密集型），decode 逐个生成 token（内存密集型）" } },
+      { "key": "C", "text": { "en-US": "Prefill is on CPU, decode is on GPU", "zh-CN": "Prefill 在 CPU 上，decode 在 GPU 上" } },
+      { "key": "D", "text": { "en-US": "They are two names for the same phase", "zh-CN": "它们是同一阶段的两个名称" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "Prefill processes the entire input prompt in one forward pass (large batch, compute-bound, high GPU utilization). Decode generates tokens one at a time (batch size 1 per sequence, memory bandwidth-bound, low arithmetic intensity).", "zh-CN": "Prefill 在一次前向传播中处理整个输入提示（大批次，计算密集型，高 GPU 利用率）。Decode 逐个生成 token（每序列批次大小 1，内存带宽受限，低算术强度）。" },
+    "difficulty": "medium"
+  },
+  {
+    "id": "infer-opt-010",
+    "question": { "en-US": "What is AWQ (Activation-aware Weight Quantization)?", "zh-CN": "什么是 AWQ（激活感知权重量化）？" },
+    "options": [
+      { "key": "A", "text": { "en-US": "Quantizing activations instead of weights", "zh-CN": "量化激活而不是权重" } },
+      { "key": "B", "text": { "en-US": "Finding salient weight channels based on activation patterns and protecting them during quantization", "zh-CN": "基于激活模式找到显著权重通道并在量化时保护它们" } },
+      { "key": "C", "text": { "en-US": "A hardware-aware quantization for specific GPU architectures", "zh-CN": "针对特定 GPU 架构的硬件感知量化" } },
+      { "key": "D", "text": { "en-US": "Quantization using automatic weight adjustment during fine-tuning", "zh-CN": "在微调期间使用自动权重调整的量化" } }
+    ],
+    "answer": "B",
+    "explanation": { "en-US": "AWQ observes that not all weights are equally important — a small fraction of channels have much larger activation magnitudes. It keeps these salient channels at higher precision (via per-channel scaling) while quantizing the rest aggressively.", "zh-CN": "AWQ 观察到并非所有权重同等重要 — 少数通道具有更大的激活幅度。它通过逐通道缩放保持这些显著通道的高精度，同时对其余部分进行激进量化。" },
+    "difficulty": "hard"
+  }
+]

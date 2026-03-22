@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { ExecuteResponse, TestResult } from '@/types'
+import type { ExecuteResponse } from '@/types'
 import { executeCode, submitCode } from '@/api'
+import { useUserStore } from '@/stores/user'
 
 export const useExecutionStore = defineStore('execution', () => {
   const isRunning = ref(false)
@@ -31,6 +32,18 @@ export const useExecutionStore = defineStore('execution', () => {
     error.value = null
     try {
       result.value = await submitCode(code, problemSlug)
+      if (result.value) {
+        const tests = result.value.test_results ?? []
+        const passed = tests.filter(t => t.passed).length
+        const total = tests.length
+        const userStore = useUserStore()
+        userStore.recordCodeSubmission(
+          problemSlug, code, result.value.status,
+          total > 0 ? passed : null,
+          total > 0 ? total : null,
+          result.value.time_ms,
+        )
+      }
     } catch (e: any) {
       if (e.response?.status === 429) {
         error.value = 'GPU is busy, please try again later.'
